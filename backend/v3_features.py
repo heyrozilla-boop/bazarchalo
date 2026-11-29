@@ -154,12 +154,25 @@ def get_occasion_items(slug: str, lang: str = "en"):
             }
     for pur in occasions_data.PURPOSES:
         if pur["slug"] == slug:
-            return {
+            res = {
                 "slug": pur["slug"],
                 "name": pur[name_key],
                 "icon": pur["icon"],
                 "items": [{"name": it[name_key], "category": it["category"], "variants": it.get("variants", [])} for it in pur["items"]],
             }
+            if "categories" in pur:
+                cat_key = "cat_hi" if lang == "hi" else "cat_en"
+                idx = 1 if lang == "hi" else 0
+                res["categories"] = [
+                    {
+                        "cat_slug": c["cat_slug"],
+                        "cat_name": c[cat_key],
+                        "icon": c["icon"],
+                        "items": [{"name": pair[idx], "category": c["cat_slug"]} for pair in c["items"]],
+                    }
+                    for c in pur["categories"]
+                ]
+            return res
     return None
 
 def search_autocomplete(query: str, lang: str = "en", limit: int = 15):

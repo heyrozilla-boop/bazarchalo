@@ -693,3 +693,13 @@ for group in (OCCASIONS, PURPOSES):
                         break
 
 SEARCH_INDEX = build_search_index()
+
+# Upgrade restaurant_setup with full 14-category 191-item hierarchy
+from backend import restaurant_mega
+for pur in PURPOSES:
+    if pur["slug"] == "restaurant_setup":
+        pur["items"] = restaurant_mega.get_flat_items()
+        pur["categories"] = restaurant_mega.RESTAURANT_CATEGORIES
+        break
+
+SEARCH_INDEX = build_search_index()
