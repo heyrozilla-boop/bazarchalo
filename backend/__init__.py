@@ -1,0 +1,1 @@
+"""Shopping Concierge backend package."""

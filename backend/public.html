@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BazarChalo — Guided Shopping & Pan-India Procurement Concierge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --sky-primary: #0076d7;
+      --sky-bright: #0ea5e9;
+      --sky-soft: #e0f2fe;
+      --sky-pale: #f0f9ff;
+      --navy: #0f172a;
+      --slate: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --radius: 14px;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 32px rgba(0, 118, 215, 0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+
+    /* Top utility ribbon */
+    .utility-bar {
+      background: var(--navy);
+      color: #e2e8f0;
+      font-size: 12px;
+      padding: 7px 0;
+    }
+    .utility-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .utility-links { display: flex; gap: 18px; align-items: center; }
+    .utility-links a:hover { color: var(--sky-bright); }
+
+    /* Sticky Main Header */
+    .main-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 20px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--sky-soft);
+      box-shadow: 0 4px 12px rgba(0, 118, 215, 0.14);
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .brand-text { min-width: 0; }
+    .brand-text h1 {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+    .brand-text h1 span { color: var(--sky-primary); }
+    .brand-tagline {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-links a {
+      padding: 8px 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--slate);
+      border-radius: 9px;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .nav-links a:hover { background: var(--sky-pale); color: var(--sky-primary); }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--sky-pale);
+      border: 1px solid var(--sky-soft);
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--slate);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .lang-btn.active {
+      background: var(--sky-primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 118, 215, 0.25);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.12s, box-shadow 0.15s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--sky-primary), var(--sky-bright));
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 118, 215, 0.24);
+    }
+    .btn-primary:hover { box-shadow: 0 8px 22px rgba(0, 118, 215, 0.34); }
+    .btn-outline {
+      background: #ffffff;
+      color: var(--sky-primary);
+      border-color: #bae6fd;
+    }
+    .btn-outline:hover { background: var(--sky-pale); }
+    .btn-dark { background: var(--navy); color: #ffffff; }
+
+    /* Justdial-grade Search Bar Band */
+    .search-band {
+      background: linear-gradient(180deg, #ffffff 0%, var(--sky-pale) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0 22px;
+    }
+    .search-headline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .search-headline h2 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      color: var(--sky-primary);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .search-box {
+      display: grid;
+      grid-template-columns: 230px 1fr 180px 160px;
+      background: #ffffff;
+      border: 2px solid var(--sky-primary);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .search-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 14px;
+      border-right: 1px solid var(--border);
+    }
+    .search-field select, .search-field input {
+      width: 100%;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-size: 14px;
+      color: var(--navy);
+      font-weight: 500;
+    }
+    .search-submit {
+      border: 0;
+      background: var(--sky-primary);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .search-submit:hover { background: #0369a1; }
+
+    /* Hero Slider Showcase */
+    .hero-section { padding: 22px 0 10px; }
+    .slider-wrap {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      height: 410px;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.14);
+      background: var(--navy);
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.65s ease;
+      pointer-events: none;
+    }
+    .slide.active { opacity: 1; pointer-events: auto; }
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+    .slide-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(95deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.56) 48%, rgba(15, 23, 42, 0.12) 100%);
+      display: flex;
+      align-items: center;
+      padding: 40px 56px;
+    }
+    .slide-content { max-width: 590px; color: #ffffff; }
+    .slide-kicker {
+      display: inline-block;
+      background: rgba(14, 165, 233, 0.25);
+      border: 1px solid rgba(125, 211, 252, 0.55);
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .slide-content h2 {
+      font-size: 36px;
+      line-height: 1.15;
+      font-weight: 800;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+    .slide-content p {
+      font-size: 15.5px;
+      color: #e2e8f0;
+      margin-bottom: 22px;
+    }
+    .slide-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .slider-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(15, 23, 42, 0.52);
+      color: #ffffff;
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      z-index: 5;
+    }
+    .slider-arrow:hover { background: var(--sky-primary); border-color: var(--sky-primary); }
+    .slider-arrow.prev { left: 14px; }
+    .slider-arrow.next { right: 14px; }
+    .slider-dots {
+      position: absolute;
+      bottom: 16px;
+      left: 56px;
+      display: flex;
+      gap: 8px;
+      z-index: 5;
+    }
+    .slider-dot {
+      width: 28px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+      border: 0;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .slider-dot.active { background: #38bdf8; width: 44px; }
+
+    /* Trust Stats Strip */
+    .trust-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--sky-pale);
+      color: var(--sky-primary);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+    .stat-val { font-size: 19px; font-weight: 800; color: var(--navy); line-height: 1.1; }
+    .stat-lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    /* Generic Section Headers */
+    .section { padding: 38px 0 12px; }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .sec-head h3 { font-size: 24px; font-weight: 800; color: var(--navy); letter-spacing: -0.015em; }
+    .sec-head p { font-size: 14px; color: var(--muted); margin-top: 3px; }
+
+    /* Quick Category Tiles (Justdial Style) */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+    }
+    .cat-tile {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s;
+      box-shadow: var(--shadow-sm);
+    }
+    .cat-tile:hover, .cat-tile.active {
+      border-color: var(--sky-primary);
+      background: var(--sky-pale);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .cat-emoji {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: var(--sky-soft);
+      display: grid;
+      place-items: center;
+      font-size: 23px;
+    }
+    .cat-tile h4 { font-size: 13.5px; font-weight: 700; color: var(--navy); }
+    .cat-tile span { font-size: 11.5px; color: var(--muted); }
+
+    /* Pillar Photo Showcase Cards */
+    .visual-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .photo-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.16s, box-shadow 0.16s;
+      display: flex;
+      flex-direction: column;
+    }
+    .photo-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: #7dd3fc; }
+    .photo-card img { width: 100%; height: 170px; object-fit: cover; }
+    .photo-card-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; }
+    .photo-card-tag {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--sky-primary);
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .photo-card h4 { font-size: 16px; font-weight: 800; margin-bottom: 6px; color: var(--navy); }
+    .photo-card p { font-size: 13px; color: var(--muted); flex: 1; }
+
+    /* Filter Tabs & Geographic Hubs */
+    .tab-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate);
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--sky-primary); border-color: var(--sky-primary); color: #ffffff; }
+
+    .hub-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+    .hub-chip {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.14s;
+    }
+    .hub-chip:hover, .hub-chip.active {
+      border-color: var(--sky-primary);
+      background: var(--sky-pale);
+      color: var(--sky-primary);
+    }
+    .hub-chip small { color: var(--muted); font-weight: 500; }
+
+    /* Category List Explorer */
+    .cat-drawer {
+      margin-top: 16px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .sub-pill-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .sub-pill {
+      font-size: 12.5px;
+      background: var(--sky-pale);
+      color: var(--sky-primary);
+      border: 1px solid #bae6fd;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sub-pill:hover { background: var(--sky-primary); color: #ffffff; }
+
+    /* Vendor Grid */
+    .vendor-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .vendor-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.16s, transform 0.16s;
+    }
+    .vendor-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .vendor-cover {
+      position: relative;
+      height: 155px;
+      background: var(--sky-pale);
+      overflow: hidden;
+    }
+    .vendor-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .vendor-badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .v-badge {
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--navy);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .v-badge.verified { background: var(--success-bg); color: var(--success); }
+    .vendor-body { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .vendor-title { font-size: 17px; font-weight: 800; color: var(--navy); }
+    .vendor-meta { font-size: 13px; color: var(--muted); font-weight: 500; }
+    .lock-box {
+      background: var(--warn-bg);
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .unlock-box {
+      background: var(--success-bg);
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .vendor-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      gap: 8px;
+    }
+    .vendor-foot .btn { flex: 1; font-size: 12.5px; padding: 9px 10px; }
+
+    /* Family Tour & Cost Estimator Split Section */
+    .tour-split {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      box-shadow: var(--shadow-md);
+    }
+    .tour-visual { position: relative; min-height: 440px; }
+    .tour-visual img { width: 100%; height: 100%; object-fit: cover; }
+    .tour-visual-caption {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 28px;
+      background: linear-gradient(180deg, transparent 0%, rgba(15, 23, 42, 0.9) 100%);
+      color: #ffffff;
+    }
+    .tour-visual-caption h4 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .tour-visual-caption p { font-size: 13.5px; color: #e2e8f0; }
+
+    .tour-form-wrap { padding: 28px 32px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate);
+      margin-bottom: 4px;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13.5px;
+      background: #f8fafc;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    .estimator-banner {
+      margin-top: 14px;
+      background: var(--sky-pale);
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .est-price { font-size: 22px; font-weight: 800; color: var(--sky-primary); }
+
+    /* Plans Section */
+    .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .plan-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .plan-card.featured {
+      border: 2px solid var(--sky-primary);
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+    .plan-price { font-size: 30px; font-weight: 800; color: var(--navy); }
+    .plan-list { list-style: none; display: grid; gap: 8px; font-size: 13.5px; color: var(--slate); }
+    .plan-list li::before { content: "✓ "; color: var(--success); font-weight: 800; }
+
+    /* Storefront Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      background: #ffffff;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 960px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    }
+    .modal-head {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      background: #ffffff;
+      z-index: 4;
+    }
+    .modal-body { padding: 22px 24px; }
+    .sku-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 14px; }
+    .sku-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .sku-card img { width: 78px; height: 78px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+    .strike { text-decoration: line-through; color: var(--muted); font-size: 12px; }
+    .sale-price { font-size: 16px; font-weight: 800; color: var(--sky-primary); }
+
+    /* Rich Justdial-grade Multi-Column Footer */
+    footer {
+      margin-top: 56px;
+      background: var(--navy);
+      color: #cbd5e1;
+      padding: 48px 0 24px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr;
+      gap: 28px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .footer-col h5 { color: #ffffff; font-size: 14.5px; font-weight: 800; margin-bottom: 12px; }
+    .footer-col ul { list-style: none; display: grid; gap: 8px; font-size: 13px; }
+    .footer-col a:hover { color: #38bdf8; }
+    .footer-bottom {
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12.5px;
+      color: #94a3b8;
+    }
+
+    @media (max-width: 1024px) {
+      .nav-links { display: none; }
+      .search-box { grid-template-columns: 1fr 1fr; }
+      .cat-grid { grid-template-columns: repeat(3, 1fr); }
+      .visual-grid-4, .vendor-grid, .plans-grid { grid-template-columns: repeat(2, 1fr); }
+      .trust-strip { grid-template-columns: repeat(2, 1fr); }
+      .tour-split, .footer-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .search-box, .visual-grid-4, .vendor-grid, .plans-grid, .sku-grid, .form-grid { grid-template-columns: 1fr; }
+      .slider-wrap { height: 340px; }
+      .slide-overlay { padding: 24px; }
+      .slide-content h2 { font-size: 24px; }
+    }
+
+    /* V3: Smart Autocomplete Dropdown */
+    .search-field-ac { position: relative; }
+    .ac-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+      z-index: 120;
+      max-height: 320px;
+      overflow-y: auto;
+      display: none;
+    }
+    .ac-dropdown.open { display: block; }
+    .ac-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13.5px;
+      color: var(--navy);
+    }
+    .ac-item:last-child { border-bottom: none; }
+    .ac-item:hover { background: #f0f9ff; }
+    .ac-highlight { background: #fef08a; color: #0f172a; font-weight: 800; padding: 0 2px; border-radius: 3px; }
+    .ac-ctx { font-size: 11.5px; color: var(--muted); background: #e0f2fe; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+
+    /* V3: Occasion & Purpose Checklist Explorer */
+    .occ-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .occ-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .occ-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: #38bdf8; }
+    .occ-icon { font-size: 28px; }
+    .occ-title { font-size: 14.5px; font-weight: 800; color: var(--navy); }
+    .occ-count { font-size: 12px; color: var(--sky-dark); font-weight: 700; }
+    .cl-items-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      margin: 14px 0;
+      padding: 4px;
+    }
+    .cl-item-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .cl-item-row.checked { background: #e0f2fe; border-color: #38bdf8; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <!-- Top Utility Ribbon -->
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <div id="txt-utility-left"></div>
+      <div class="utility-links">
+        <a href="#tour-section" id="txt-util-tour"></a>
+        <a href="#plans-section" id="txt-util-plans"></a>
+        <a href="/dashboard" id="txt-util-vendor"></a>
+        <a href="/admin" id="txt-util-admin"></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Header with Creative Logo, Pure Tagline & Menu -->
+  <header class="main-header">
+    <div class="header-inner">
+      <a href="/" class="brand">
+        <img src="/assets/logo.jpg" alt="BazarChalo Logo" class="brand-logo" />
+        <div class="brand-text">
+          <h1>Bazar<span>Chalo</span></h1>
+          <div class="brand-tagline" id="txt-tagline"></div>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#categories-section" id="nav-categories"></a>
+        <a href="#markets-section" id="nav-markets"></a>
+        <a href="#vendors-section" id="nav-storefronts"></a>
+        <a href="#tour-section" id="nav-tour"></a>
+        <a href="#plans-section" id="nav-plans"></a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-toggle" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" id="btn-lang-en" onclick="setLang('en')">English</button>
+          <button type="button" class="lang-btn" id="btn-lang-hi" onclick="setLang('hi')">हिन्दी</button>
+        </div>
+        <a href="/dashboard" class="btn btn-outline" id="btn-login-portal"></a>
+        <a href="#tour-section" class="btn btn-primary" id="btn-book-header"></a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Search & Quick Command Bar -->
+  <section class="search-band">
+    <div class="container">
+      <div class="search-headline">
+        <h2 id="txt-search-title"></h2>
+        <span class="pill-badge" id="txt-search-badge"></span>
+      </div>
+      <form class="search-box" onsubmit="event.preventDefault(); applyDirectorySearch();">
+        <div class="search-field">
+          <span>📍</span>
+          <select id="filter-section" aria-label="Region">
+            <option value=""></option>
+            <option value="delhi_ncr"></option>
+            <option value="pan_india"></option>
+            <option value="international"></option>
+          </select>
+        </div>
+        <div class="search-field search-field-ac">
+          <span>🔍</span>
+          <input type="text" id="filter-q" autocomplete="off" oninput="onSearchInput(this.value)" onfocus="onSearchInput(this.value)" />
+          <div class="ac-dropdown" id="ac-dropdown"></div>
+        </div>
+        <div class="search-field">
+          <span>📦</span>
+          <select id="filter-mode" aria-label="Buying Mode">
+            <option value=""></option>
+            <option value="retail"></option>
+            <option value="bulk"></option>
+          </select>
+        </div>
+        <button type="submit" class="search-submit" id="btn-search-submit"></button>
+      </form>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Auto-Playing Interactive Hero Image Slider -->
+    <section class="hero-section">
+      <div class="slider-wrap" id="hero-slider">
+        <div class="slide active">
+          <img src="/assets/hero_wedding_delhi.jpg" alt="Delhi-NCR Bridal & Couture Guided Shopping" />
+          <div class="slide-overlay">
+            <div class="slide-content">
+              <span class="slide-kicker" id="s1-kicker"></span>
+              <h2 id="s1-title"></h2>
+              <p id="s1-desc"></p>
+              <div class="slide-actions">
+                <a href="#tour-section" class="btn btn-primary" id="s1-cta1"></a>
+                <a href="#vendors-section" class="btn btn-outline" id="s1-cta2"></a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide">
+          <img src="/assets/hero_industrial_india.jpg" alt="Pan-India Industrial & Factory Procurement" />
+          <div class="slide-overlay">
+            <div class="slide-content">
+              <span class="slide-kicker" id="s2-kicker"></span>
+              <h2 id="s2-title"></h2>
+              <p id="s2-desc"></p>
+              <div class="slide-actions">
+                <button type="button" class="btn btn-primary" onclick="filterByGeo('pan_india')" id="s2-cta1"></button>
+                <a href="#plans-section" class="btn btn-outline" id="s2-cta2"></a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide">
+          <img src="/assets/hero_luxury_global.jpg" alt="Global Luxury Villa & Lifestyle Concierge" />
+          <div class="slide-overlay">
+            <div class="slide-content">
+              <span class="slide-kicker" id="s3-kicker"></span>
+              <h2 id="s3-title"></h2>
+              <p id="s3-desc"></p>
+              <div class="slide-actions">
+                <button type="button" class="btn btn-primary" onclick="filterByGeo('international')" id="s3-cta1"></button>
+                <a href="#tour-section" class="btn btn-outline" id="s3-cta2"></a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide">
+          <img src="/assets/hero_events_pandal.jpg" alt="Grand Indian Events, Mandap & Celebration Decor" />
+          <div class="slide-overlay">
+            <div class="slide-content">
+              <span class="slide-kicker" id="s4-kicker"></span>
+              <h2 id="s4-title"></h2>
+              <p id="s4-desc"></p>
+              <div class="slide-actions">
+                <a href="#tour-section" class="btn btn-primary" id="s4-cta1"></a>
+                <a href="#vendors-section" class="btn btn-outline" id="s4-cta2"></a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="slider-arrow prev" onclick="moveSlide(-1)" aria-label="Previous Slide">‹</button>
+        <button type="button" class="slider-arrow next" onclick="moveSlide(1)" aria-label="Next Slide">›</button>
+        <div class="slider-dots" id="slider-dots">
+          <button type="button" class="slider-dot active" onclick="goSlide(0)" aria-label="Slide 1"></button>
+          <button type="button" class="slider-dot" onclick="goSlide(1)" aria-label="Slide 2"></button>
+          <button type="button" class="slider-dot" onclick="goSlide(2)" aria-label="Slide 3"></button>
+          <button type="button" class="slider-dot" onclick="goSlide(3)" aria-label="Slide 4"></button>
+        </div>
+      </div>
+
+      <!-- Trust KPI Strip -->
+      <div class="trust-strip" id="trust-strip">
+        <div class="stat-card"><div class="stat-icon">🏛️</div><div><div class="stat-val" id="kpi-pillars">5</div><div class="stat-lbl" id="lbl-kpi-pillars"></div></div></div>
+        <div class="stat-card"><div class="stat-icon">📂</div><div><div class="stat-val" id="kpi-cats">158</div><div class="stat-lbl" id="lbl-kpi-cats"></div></div></div>
+        <div class="stat-card"><div class="stat-icon">🧩</div><div><div class="stat-val" id="kpi-subs">632</div><div class="stat-lbl" id="lbl-kpi-subs"></div></div></div>
+        <div class="stat-card"><div class="stat-icon">🌏</div><div><div class="stat-val" id="kpi-hubs">58</div><div class="stat-lbl" id="lbl-kpi-hubs"></div></div></div>
+        <div class="stat-card"><div class="stat-icon">🛡️</div><div><div class="stat-val">100%</div><div class="stat-lbl" id="lbl-kpi-shopman"></div></div></div>
+      </div>
+    </section>
+
+    <!-- Visual Category Quick Icons + 4 Editorial Pillar Photo Cards -->
+    <section class="section" id="categories-section">
+      <div class="sec-head">
+        <div>
+          <h3 id="txt-cat-heading"></h3>
+          <p id="txt-cat-sub"></p>
+        </div>
+      </div>
+      <div class="cat-grid" id="quick-cat-tiles"></div>
+
+      <div class="visual-grid-4" style="margin-top: 20px;">
+        <div class="photo-card" onclick="selectPillar('marriage_lifecycle')">
+          <img src="/assets/card_bridal_festive.jpg" alt="Bridal Lehengas, Silk Sarees & Jewellery Boutiques" />
+          <div class="photo-card-body">
+            <span class="photo-card-tag" id="pc1-tag"></span>
+            <h4 id="pc1-title"></h4>
+            <p id="pc1-desc"></p>
+          </div>
+        </div>
+        <div class="photo-card" onclick="selectPillar('industrial_setup')">
+          <img src="/assets/card_industrial.jpg" alt="CNC Machinery, Factory Equipment & Industrial Procurement" />
+          <div class="photo-card-body">
+            <span class="photo-card-tag" id="pc2-tag"></span>
+            <h4 id="pc2-title"></h4>
+            <p id="pc2-desc"></p>
+          </div>
+        </div>
+        <div class="photo-card" onclick="selectPillar('luxury_bespoke')">
+          <img src="/assets/card_luxury_interiors.jpg" alt="Crystal Chandeliers, Marble & Designer Furniture" />
+          <div class="photo-card-body">
+            <span class="photo-card-tag" id="pc3-tag"></span>
+            <h4 id="pc3-title"></h4>
+            <p id="pc3-desc"></p>
+          </div>
+        </div>
+        <div class="photo-card" onclick="selectPillar('events_gatherings')">
+          <img src="/assets/card_events.jpg" alt="Wedding Mandaps, Floral Decor & Event Catering" />
+          <div class="photo-card-body">
+            <span class="photo-card-tag" id="pc4-tag"></span>
+            <h4 id="pc4-title"></h4>
+            <p id="pc4-desc"></p>
+          </div>
+        </div>
+        <div class="photo-card" onclick="selectPillar('general_festivals')">
+          <img src="/assets/card_daily_festivals.jpg" alt="Daily Shopping, Festival Goods & Seasonal Market Bazaars" />
+          <div class="photo-card-body">
+            <span class="photo-card-tag" id="pc5-tag"></span>
+            <h4 id="pc5-title"></h4>
+            <p id="pc5-desc"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Taxonomy & Subcategory Drawer -->
+      <div class="cat-drawer">
+        <div class="tab-row" id="pillar-tabs"></div>
+        <div id="category-pill-list" class="sub-pill-list"></div>
+        <div id="subcategory-box" style="margin-top: 12px; display: none;">
+          <strong style="font-size: 13px; color: var(--slate);" id="txt-subcat-label"></strong>
+          <div id="subcategory-pills" class="sub-pill-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- V3: Occasion & Purpose Checklist Explorer -->
+    <section class="section" id="occasions-section">
+      <div class="sec-head">
+        <div>
+          <h3 id="txt-occ-heading"></h3>
+          <p id="txt-occ-sub"></p>
+        </div>
+        <div class="tab-row" style="margin-bottom: 0;">
+          <button type="button" class="tab-btn active" id="btn-tab-occ" onclick="switchOccTab('occasions')"></button>
+          <button type="button" class="tab-btn" id="btn-tab-pur" onclick="switchOccTab('purposes')"></button>
+        </div>
+      </div>
+      <div class="occ-grid" id="occ-grid"></div>
+    </section>
+
+    <!-- Geographic Regional Hubs: Delhi-NCR • Pan-India • International -->
+    <section class="section" id="markets-section">
+      <div class="sec-head">
+        <div>
+          <h3 id="txt-markets-heading"></h3>
+          <p id="txt-markets-sub"></p>
+        </div>
+      </div>
+      <div class="tab-row" id="geo-tabs">
+        <button type="button" class="tab-btn active" onclick="filterByGeo('')" id="geo-tab-all"></button>
+        <button type="button" class="tab-btn" onclick="filterByGeo('delhi_ncr')" id="geo-tab-delhi"></button>
+        <button type="button" class="tab-btn" onclick="filterByGeo('pan_india')" id="geo-tab-india"></button>
+        <button type="button" class="tab-btn" onclick="filterByGeo('international')" id="geo-tab-intl"></button>
+      </div>
+      <div class="hub-chips" id="hub-chips"></div>
+    </section>
+
+    <!-- Verified Vendor Storefronts Directory -->
+    <section class="section" id="vendors-section">
+      <div class="sec-head">
+        <div>
+          <h3 id="txt-vendors-heading"></h3>
+          <p id="txt-vendors-sub"></p>
+        </div>
+        <div id="vendor-filter-status" class="pill-badge"></div>
+      </div>
+      <div class="vendor-grid" id="vendor-grid"></div>
+    </section>
+
+    <!-- Family Tour, Unlisted Market Coverage & Vehicle Cost Estimator -->
+    <section class="section" id="tour-section">
+      <div class="tour-split">
+        <div class="tour-visual">
+          <img src="/assets/tour_vehicle.jpg" alt="Dedicated Shopman & Executive Pickup Vehicle" />
+          <div class="tour-visual-caption">
+            <h4 id="txt-tour-visual-title"></h4>
+            <p id="txt-tour-visual-desc"></p>
+          </div>
+        </div>
+        <div class="tour-form-wrap">
+          <h3 style="font-size: 22px; font-weight: 800;" id="txt-tour-form-title"></h3>
+          <p style="font-size: 13.5px; color: var(--muted);" id="txt-tour-form-sub"></p>
+
+          <form onsubmit="event.preventDefault(); submitTourRequest();">
+            <div class="form-grid">
+              <div class="form-group">
+                <label id="lbl-req-name"></label>
+                <input type="text" id="req-name" required />
+              </div>
+              <div class="form-group">
+                <label id="lbl-req-phone"></label>
+                <input type="text" id="req-phone" required />
+              </div>
+              <div class="form-group">
+                <label id="lbl-req-group"></label>
+                <select id="req-group" onchange="updateCostEstimate()">
+                  <option value="1">1</option>
+                  <option value="2" selected>2</option>
+                  <option value="4">4</option>
+                  <option value="6">6</option>
+                  <option value="10">10+</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label id="lbl-req-vehicle"></label>
+                <select id="req-vehicle" onchange="updateCostEstimate()">
+                  <option value="none"></option>
+                  <option value="normal" selected></option>
+                  <option value="commercial"></option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label id="lbl-req-pickup"></label>
+                <input type="text" id="req-pickup" />
+              </div>
+              <div class="form-group">
+                <label id="lbl-req-drop"></label>
+                <input type="text" id="req-drop" />
+              </div>
+              <div class="form-group full" style="display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" id="req-unlisted" checked style="width: 18px; height: 18px;" />
+                <label for="req-unlisted" id="lbl-req-unlisted" style="margin: 0; font-size: 13px;"></label>
+              </div>
+              <div class="form-group full">
+                <label id="lbl-req-notes"></label>
+                <textarea id="req-notes" rows="2"></textarea>
+              </div>
+            </div>
+
+            <div class="estimator-banner">
+              <div>
+                <div style="font-size: 12px; color: var(--muted); font-weight: 700;" id="lbl-est-title"></div>
+                <div style="font-size: 12px; color: var(--slate);" id="lbl-est-note"></div>
+              </div>
+              <div class="est-price" id="est-cost-display">₹2,000</div>
+            </div>
+
+            <div style="margin-top: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+              <button type="submit" class="btn btn-primary" id="btn-submit-tour"></button>
+              <span id="tour-feedback" style="font-size: 13px; font-weight: 600;"></span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Subscription Plans: Free Preview vs Paid Normal vs Industrial -->
+    <section class="section" id="plans-section">
+      <div class="sec-head">
+        <div>
+          <h3 id="txt-plans-heading"></h3>
+          <p id="txt-plans-sub"></p>
+        </div>
+      </div>
+      <div class="plans-grid">
+        <div class="plan-card">
+          <span class="pill-badge" id="pl0-badge"></span>
+          <h4 id="pl0-title"></h4>
+          <div class="plan-price" id="pl0-price"></div>
+          <ul class="plan-list" id="pl0-list"></ul>
+          <a href="/dashboard" class="btn btn-outline" style="margin-top: auto;" id="pl0-cta"></a>
+        </div>
+        <div class="plan-card featured">
+          <span class="pill-badge" style="background: var(--sky-primary); color: #fff;" id="pl1-badge"></span>
+          <h4 id="pl1-title"></h4>
+          <div class="plan-price">₹999 <small style="font-size: 13px; color: var(--muted);" id="pl1-dur"></small></div>
+          <ul class="plan-list" id="pl1-list"></ul>
+          <a href="/dashboard" class="btn btn-primary" style="margin-top: auto;" id="pl1-cta"></a>
+        </div>
+        <div class="plan-card">
+          <span class="pill-badge" id="pl2-badge"></span>
+          <h4 id="pl2-title"></h4>
+          <div class="plan-price">₹4,999 <small style="font-size: 13px; color: var(--muted);" id="pl2-dur"></small></div>
+          <ul class="plan-list" id="pl2-list"></ul>
+          <a href="/dashboard" class="btn btn-dark" style="margin-top: auto;" id="pl2-cta"></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Virtual Storefront Modal (Shopman Payment Lock Enforced) -->
+  <div class="modal-backdrop" id="storefront-modal">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <h3 id="sf-vendor-name" style="font-size: 20px; font-weight: 800;"></h3>
+          <p id="sf-vendor-meta" style="font-size: 13px; color: var(--muted);"></p>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="closeStorefront()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="lock-box" id="sf-escrow-notice"></div>
+        <div id="sf-contact-box" style="margin-top: 10px;"></div>
+        <h4 style="margin-top: 16px; font-size: 15px; font-weight: 800;" id="sf-catalog-heading"></h4>
+        <div class="sku-grid" id="sf-sku-grid"></div>
+        <div class="estimator-banner" style="margin-top: 18px;">
+          <div>
+            <strong id="sf-cart-summary"></strong>
+            <div style="font-size: 12px; color: var(--muted);" id="sf-cart-sub"></div>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <button type="button" class="btn btn-primary" onclick="submitStorefrontOrder()" id="sf-btn-order"></button>
+          </div>
+        </div>
+        <div id="sf-order-msg" style="margin-top: 10px; font-size: 13.5px; font-weight: 700;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V3: Interactive Occasion & Purpose Checklist Modal -->
+  <div class="modal-backdrop" id="checklist-modal">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <h3 id="cl-modal-title" style="font-size: 20px; font-weight: 800;"></h3>
+          <p id="cl-modal-sub" style="font-size: 13px; color: var(--muted);"></p>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="closeChecklistModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="cl-filters-bar" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <span id="cl-selected-count" style="font-size: 13px; font-weight: 700; color: var(--sky-dark);"></span>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;" onclick="selectAllChecklist(true)" id="cl-btn-all"></button>
+            <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;" onclick="selectAllChecklist(false)" id="cl-btn-clear"></button>
+          </div>
+        </div>
+        <div class="cl-items-list" id="cl-items-list"></div>
+        <div class="estimator-banner" style="margin-top: 14px; flex-wrap: wrap; gap: 12px;">
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <strong id="cl-delivery-label" style="font-size: 13.5px;"></strong>
+            <select id="cl-delivery-mode" style="padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px;">
+              <option value="procure_deliver" id="cl-opt-deliver"></option>
+              <option value="guided_tour" id="cl-opt-tour"></option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="saveCurrentChecklist()" id="cl-btn-save"></button>
+        </div>
+        <div id="cl-save-msg" style="margin-top: 10px; font-size: 13.5px; font-weight: 700;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comprehensive Multi-Column Justdial-Style Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+            <img src="/assets/logo.jpg" alt="BazarChalo" style="width: 42px; height: 42px; border-radius: 10px; background: #fff;" />
+            <span style="font-size: 20px; font-weight: 800; color: #fff;">Bazar<span style="color: #38bdf8;">Chalo</span></span>
+          </div>
+          <p style="font-size: 13px; line-height: 1.6;" id="ft-about"></p>
+        </div>
+        <div class="footer-col">
+          <h5 id="ft-col1-h"></h5>
+          <ul id="ft-col1-ul"></ul>
+        </div>
+        <div class="footer-col">
+          <h5 id="ft-col2-h"></h5>
+          <ul id="ft-col2-ul"></ul>
+        </div>
+        <div class="footer-col">
+          <h5 id="ft-col3-h"></h5>
+          <ul id="ft-col3-ul"></ul>
+        </div>
+        <div class="footer-col">
+          <h5 id="ft-col4-h"></h5>
+          <ul id="ft-col4-ul"></ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span id="ft-copy"></span>
+        <span id="ft-escrow"></span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const I18N = {
+      en: {
+        utilityLeft: "India's Guided Shopping & Pan-India Industrial Concierge • 58 Verified Domestic & Global Hubs",
+        utilTour: "Book Family Tour",
+        utilPlans: "Membership Passes",
+        utilVendor: "Vendor & Client Login",
+        utilAdmin: "Admin Console",
+        tagline: "From Needle to Ship — Your Complete Shopping Concierge",
+        navCategories: "Categories",
+        navMarkets: "Markets",
+        navStorefronts: "Storefronts",
+        navTour: "Family Tour",
+        navPlans: "Plans",
+        loginPortal: "Login / Dashboard",
+        bookHeader: "Hire Shopman",
+        searchTitle: "Search Verified Markets, Virtual Storefronts & Industrial Suppliers",
+        searchBadge: "Free Limited Browse • Paid Pass Unlocks Full Contact & Filters",
+        allRegions: "All 58 Hubs (India + Global)",
+        delhiRegion: "Delhi-NCR Markets (28)",
+        indiaRegion: "Pan-India Industrial (23)",
+        intlRegion: "International Hubs (7)",
+        searchPlaceholder: "Search couture, jewellery, CNC machinery, pharma, vendors...",
+        allModes: "Retail & Bulk",
+        retailMode: "Retail & Bridal",
+        bulkMode: "Bulk & Factory",
+        searchBtn: "Search Now",
+        slides: [
+          {
+            kicker: "DELHI-NCR GUIDED BRIDAL & FAMILY SHOPPING",
+            title: "Shop Chandni Chowk & South Ex With a Vetted Personal Shopman",
+            desc: "Compare curated heritage flagships and hidden wholesale lanes side by side with transparent billing and dedicated family pick-up & drop.",
+            cta1: "Plan Family Tour",
+            cta2: "Explore Storefronts",
+          },
+          {
+            kicker: "PAN-INDIA FACTORY & INDUSTRIAL B2B CONCIERGE",
+            title: "Direct Procurement Across 23 Indian Manufacturing & Bulk Clusters",
+            desc: "Source CNC hardware, chemicals, fabrics, and machinery from verified Surat, Pune, Bhiwandi & Ahmedabad suppliers with field audit backing.",
+            cta1: "Browse Industrial Hubs",
+            cta2: "View Industrial Pass",
+          },
+          {
+            kicker: "GLOBAL LUXURY & BESPOKE INTERIORS",
+            title: "Villa Lighting, Artisan Decor & International Trunk Sourcing",
+            desc: "Connect effortlessly with flagship showrooms and international trade desks across Dubai, Milan, Bangkok, and flagship Indian design streets.",
+            cta1: "Explore Global Hubs",
+            cta2: "Request Custom Sourcing",
+          },
+          {
+            kicker: "GRAND WEDDING MANDAPS, EVENTS & FESTIVE BULK",
+            title: "Turnkey Celebration Decor, Catering Supplies & Pandal Sourcing",
+            desc: "Equip weddings, cultural festivals, and corporate galas with verified wholesalers under single-window receipt tracking.",
+            cta1: "Book Bulk Concierge",
+            cta2: "Browse Vendors",
+          },
+        ],
+        kpiPillars: "Shopping Pillars",
+        kpiCats: "Master Categories",
+        kpiSubs: "Specializations",
+        kpiHubs: "Global & Indian Hubs",
+        kpiShopman: "Shopman Escrow Verified",
+        catHeading: "Explore by Shopping Category & Industry",
+        catSub: "Select any pillar or specialization to filter verified market showrooms and bulk manufacturers.",
+        quickCats: [
+          { icon: "👰", title: "Bridal & Trousseau", sub: "Lehengas & Silk", pillar: "marriage_lifecycle" },
+          { icon: "💍", title: "Fine Jewellery", sub: "Kundan & Polki", q: "Jewellery" },
+          { icon: "⚙️", title: "Industrial CNC", sub: "Factory Machinery", pillar: "industrial_setup" },
+          { icon: "🛋️", title: "Luxury Villa Decor", sub: "Lighting & Art", pillar: "luxury_bespoke" },
+          { icon: "🎪", title: "Events & Mandap", sub: "Festive Turnkey", pillar: "events_gatherings" },
+          { icon: "🛍️", title: "Daily & Festivals", sub: "Seasonal Markets", pillar: "general_festivals" },
+        ],
+        photoCards: [
+          { tag: "PILLAR 01", title: "Daily, Bridal & Festive", desc: "Chandni Chowk lehengas, Connaught Place tailors, silk sarees & ceremonial jewellery." },
+          { tag: "PILLAR 02", title: "Industrial & Factory Bulk", desc: "B2B machinery, packaging lines, textiles & pharma valves across 23 industrial clusters." },
+          { tag: "PILLAR 03", title: "Luxury & Villa Interiors", desc: "Alabaster chandeliers, marble accents & curated design studio furniture." },
+          { tag: "PILLAR 04", title: "Events & Celebrations", desc: "Wedding pandals, florist wholesale, audio-visual rigs & hospitality tableware." },
+          { tag: "PILLAR 05", title: "Birthdays, Puja & Daily Markets", desc: "Birthday decor, Mundan, Puja-Hawan kits, Diwali & seasonal local market essentials." },
+        ],
+        occHeading: "Occasion & Business-Setup Checklists",
+        occSub: "Pick any occasion or business setup to browse every required item, build your checklist, and save it to your dashboard.",
+        tabOcc: "Occasions (11)",
+        tabPur: "Business Setups (9)",
+        clBtnAll: "Select All",
+        clBtnClear: "Clear All",
+        clDeliveryLabel: "How would you like to shop this checklist?",
+        clOptDeliver: "We buy & deliver everything to you",
+        clOptTour: "Guided 1-to-1 Shopman Tour",
+        clBtnSave: "Save Checklist to Dashboard",
+        clNeedLogin: "Please sign in from the Dashboard first to save your checklist.",
+        clSavedOk: "Checklist saved! View & manage it anytime in your Dashboard.",
+        allPillars: "All Pillars",
+        subcatLabel: "Sub-Categories:",
+        marketsHeading: "Geographic Market Hubs: Delhi-NCR, Pan-India & International",
+        marketsSub: "Click any market hub to view associated vendors and curated storefronts.",
+        geoAll: "All 58 Hubs",
+        geoDelhi: "Delhi-NCR (28)",
+        geoIndia: "Pan-India Industrial (23)",
+        geoIntl: "International (7)",
+        vendorsHeading: "Verified Vendor Virtual Storefronts",
+        vendorsSub: "Browse product catalogs & discounts online. Direct contact stays protected behind active pass; online checkout unlocks only after Shopman verification.",
+        openStorefront: "Open Virtual Storefront",
+        bookVisit: "Book Guided Visit",
+        phoneLocked: "Contact phone & exact lane locked — Activate Pass to unlock",
+        phoneUnlocked: "Pass Active — Contact:",
+        noVendors: "No vendors matched your current filter. Clear filters to view all showcases.",
+        showingCount: (n) => `${n} Verified Vendors Shown`,
+        tourVisualTitle: "Listed Flagships + Unlisted Hidden Wholesale Gems",
+        tourVisualDesc: "Your assigned Shopman coordinates multi-shop walking routes, private vehicle or commercial tempo logistics, live negotiation & digital bill uploads.",
+        tourFormTitle: "Book Your Guided Shopping Tour & Cost Estimator",
+        tourFormSub: "Customize group size, vehicle type, and pickup location for instant fee estimation.",
+        reqName: "Customer Full Name",
+        reqPhone: "Mobile Number (India/Intl)",
+        reqGroup: "Group / Family Members",
+        reqVehicle: "Pickup & Drop Vehicle",
+        vehNone: "Own Vehicle (Guide Only — ₹0)",
+        vehNormal: "Executive Sedan / SUV (₹1,100)",
+        vehComm: "Commercial Loader / Tempo (₹2,400)",
+        reqPickup: "Pickup Point",
+        reqDrop: "Drop Point",
+        reqUnlisted: "Include unlisted heritage/wholesale shops alongside listed storefronts",
+        reqNotes: "Items Needed & Preferred Markets",
+        estTitle: "Estimated Concierge + Logistics Fee",
+        estNote: "Includes dedicated Shopman coordination, route planning & receipt vault",
+        submitTour: "Submit Guided Tour Request",
+        plansHeading: "Transparent Membership Passes",
+        plansSub: "Free limited directory preview for guests, or upgrade for full vendor contacts, advanced filters & priority Shopman allocation.",
+        pl0Badge: "FREE PREVIEW",
+        pl0Title: "Guest Explorer",
+        pl0Price: "₹0",
+        pl0List: ["Browse categories & visual storefronts", "Estimate vehicle & tour fees", "Request Shopman assistance", "Direct vendor contacts remain hidden"],
+        pl0Cta: "Create Free Account",
+        pl1Badge: "MOST POPULAR • FAMILY & BRIDAL",
+        pl1Title: "Normal Shopping Pass",
+        pl1Dur: "/ 30 days",
+        pl1List: ["Unlock Delhi-NCR & Retail vendor contacts", "Assigned dedicated Shopman & live audit trail", "Priority vehicle & family tour scheduling", "Unlimited Bills & Receipts Vault downloads"],
+        pl1Cta: "Activate Normal Pass",
+        pl2Badge: "ENTERPRISE • B2B & FACTORY",
+        pl2Title: "Industrial Business Pass",
+        pl2Dur: "/ 90 days",
+        pl2List: ["Unlock all 23 Pan-India & Global factory hubs", "Commercial loader/tempo bulk logistics", "Multi-city procurement team supervision", "Full GST invoice vault & order approvals"],
+        pl2Cta: "Activate Industrial Pass",
+        sfEscrow: "Shopman Payment Lock Active: Online payment stays disabled until an assigned BazarChalo Shopman verifies quality & quantity in person.",
+        sfCatalog: "Live Storefront Catalog & Offers",
+        sfOrderBtn: "Request Shopman-Approved Order",
+        sfEmptyCart: "Select at least one SKU quantity above to build an order request.",
+        sfNeedLogin: "Please sign in as a Customer in the Portal (/dashboard) to submit a Shopman-locked order request.",
+        ftAbout: "BazarChalo bridges historic local bazaars and pan-India manufacturing hubs with trained on-ground Shopman verification, transparent vehicle logistics, and secure receipt archiving.",
+        ftCols: [
+          { h: "Top Markets", items: ["Chandni Chowk Bridal", "South Extension Flagships", "Surat Textile & Diamond", "Pune Automotive & CNC", "Moradabad Brass Export"] },
+          { h: "Service Pillars", items: ["Family Wedding Shopping", "Pan-India B2B Bulk", "Global Villa Sourcing", "Events & Pandal Decor", "Video Shopping Proxy"] },
+          { h: "Portals", items: ["Customer Dashboard (/dashboard)", "Shopman Workboard (/dashboard)", "Vendor Storefront Admin (/dashboard)", "Super Admin Control (/admin)", "Book Guided Tour (#tour-section)"] },
+          { h: "Trust & Escrow", items: ["Phone OTP Account Security", "Shopman-Approved Checkout", "Official Bill Upload Vault", "Vehicle & Tempo Allocation", "English / Hindi Pure Experience"] },
+        ],
+        ftCopy: "© 2026 BazarChalo.com — Guided Shopping & Procurement Concierge",
+        ftEscrow: "Pure Language UI • No Unverified Direct Checkout",
+      },
+      hi: {
+        utilityLeft: "भारत का गाइडेड शॉपिंग और पैन-इंडिया इंडस्ट्रियल कॉन्शियर्ज • 58 सत्यापित घरेलू व वैश्विक बाज़ार",
+        utilTour: "फ़ैमिली टूर बुक करें",
+        utilPlans: "सदस्यता पास",
+        utilVendor: "वेंडर व ग्राहक लॉगिन",
+        utilAdmin: "एडमिन कंसोल",
+        tagline: "सुई से जहाज तक — आपका संपूर्ण ख़रीदारी साथी",
+        navCategories: "श्रेणियाँ",
+        navMarkets: "बाज़ार हब",
+        navStorefronts: "स्टोरफ्रंट",
+        navTour: "फ़ैमिली टूर",
+        navPlans: "प्लान",
+        loginPortal: "लॉगिन / डैशबोर्ड",
+        bookHeader: "शॉपमैन बुक करें",
+        searchTitle: "सत्यापित बाज़ार, वर्चुअल स्टोरफ्रंट और इंडस्ट्रियल सप्लायर खोजें",
+        searchBadge: "मुफ़्त सीमित प्रीव्यू • पूर्ण संपर्क और फ़िल्टर के लिए पास आवश्यक",
+        allRegions: "सभी 58 हब (भारत + विश्व)",
+        delhiRegion: "दिल्ली-एनसीआर बाज़ार (28)",
+        indiaRegion: "पैन-इंडिया इंडस्ट्रियल (23)",
+        intlRegion: "अंतरराष्ट्रीय बाज़ार (7)",
+        searchPlaceholder: "ब्राइडल लहंगा, आभूषण, सीएनसी मशीन, फ़ार्मा या दुकान खोजें...",
+        allModes: "खुदरा और थोक",
+        retailMode: "खुदरा और शादी",
+        bulkMode: "थोक और फ़ैक्ट्री",
+        searchBtn: "खोजें",
+        slides: [
+          {
+            kicker: "दिल्ली-एनसीआर गाइडेड शादी व फ़ैमिली शॉपिंग",
+            title: "अनुभवी शॉपमैन के साथ चाँदनी चौक और साउथ एक्स की स्मार्ट ख़रीदारी",
+            desc: "सत्यापित फ्लैगशिप शोरूम और छुपी हुई थोक गलियों में सही दाम, पारदर्शी बिल और पूरे परिवार के लिए पिकअप-ड्रॉप सुविधा पाएँ।",
+            cta1: "फ़ैमिली टूर प्लान करें",
+            cta2: "स्टोरफ्रंट देखें",
+          },
+          {
+            kicker: "पैन-इंडिया फ़ैक्ट्री और इंडस्ट्रियल बी2बी प्रोक्योरमेंट",
+            title: "भारत के 23 प्रमुख औद्योगिक केंद्रों से सीधी फ़ैक्ट्री ख़रीदारी",
+            desc: "सूरत, पुणे, भिवंडी और अहमदाबाद से मशीनरी, केमिकल, टेक्सटाइल और वाल्व ऑन-ग्राउंड निरीक्षण के साथ मँगवाएँ।",
+            cta1: "इंडस्ट्रियल हब देखें",
+            cta2: "इंडस्ट्रियल पास देखें",
+          },
+          {
+            kicker: "अंतरराष्ट्रीय लग्ज़री और विला इंटीरियर्स",
+            title: "डिज़ाइनर लाइटिंग, मार्बल आर्ट और ग्लोबल लक्ज़री सोर्सिंग",
+            desc: "दुबई, मिलान, बैंकॉक और भारत के प्रीमियम डिज़ाइन बाज़ारों से कस्टम आइटम मँगवाने के लिए विशेषज्ञ सहायता।",
+            cta1: "ग्लोबल हब देखें",
+            cta2: "कस्टम सोर्सिंग बुक करें",
+          },
+          {
+            kicker: "भव्य शादी मंडप, पंडाल और उत्सव थोक आपूर्ति",
+            title: "टेंट, डेकोर, लाइटिंग और कैटरिंग सामग्री की संपूर्ण व्यवस्था",
+            desc: "शादियों, त्योहारों और कॉर्पोरेट आयोजनों के लिए डिजिटल बिल ट्रैकिंग के साथ सत्यापित थोक सप्लायर से ख़रीदें।",
+            cta1: "बल्क कॉन्शियर्ज बुक करें",
+            cta2: "वेंडर देखें",
+          },
+        ],
+        kpiPillars: "मुख्य स्तंभ",
+        kpiCats: "प्रमुख श्रेणियाँ",
+        kpiSubs: "विशेष उप-श्रेणियाँ",
+        kpiHubs: "भारतीय व वैश्विक हब",
+        kpiShopman: "शॉपमैन एस्क्रो सत्यापित",
+        catHeading: "श्रेणी और उद्योग के अनुसार बाज़ार खोजें",
+        catSub: "संबंधित शोरूम, थोक विक्रेता और सप्लायर देखने के लिए किसी भी स्तंभ या श्रेणी पर क्लिक करें।",
+        quickCats: [
+          { icon: "👰", title: "दुल्हन व शादी परिधान", sub: "लहंगा और सिल्क", pillar: "marriage_lifecycle" },
+          { icon: "💍", title: "आभूषण व कुंदन", sub: "हॉलमार्क सोना", q: "Jewellery" },
+          { icon: "⚙️", title: "इंडस्ट्रियल मशीनरी", sub: "सीएनसी व उपकरण", pillar: "industrial_setup" },
+          { icon: "🛋️", title: "लग्ज़री विला डेकोर", sub: "झूमर व फर्नीचर", pillar: "luxury_bespoke" },
+          { icon: "🎪", title: "इवेंट व मंडप थोक", sub: "पंडाल व सजावट", pillar: "events_gatherings" },
+          { icon: "🛍️", title: "दैनिक व त्योहार", sub: "सीज़न बाज़ार", pillar: "general_festivals" },
+        ],
+        photoCards: [
+          { tag: "स्तंभ 01", title: "दैनिक, शादी व उत्सव", desc: "चाँदनी चौक के लहंगे, कनॉट प्लेस टेलर, बनारसी साड़ी और पारिवारिक आभूषण।" },
+          { tag: "स्तंभ 02", title: "औद्योगिक व फ़ैक्ट्री थोक", desc: "23 औद्योगिक केंद्रों से मशीनरी, पैकेजिंग लाइन, कपड़ा और फ़ार्मा उपकरण।" },
+          { tag: "स्तंभ 03", title: "लग्ज़री व विला डिज़ाइन", desc: "प्रीमियम झूमर, मार्बल क्राफ्ट और कस्टम आर्किटेक्चरल फ़र्नीचर।" },
+          { tag: "स्तंभ 04", title: "इवेंट व भव्य समारोह", desc: "शादी मंडप, फूलों की थोक मंडी, साउंड सिस्टम और कैटरिंग सामग्री।" },
+          { tag: "स्तंभ 05", title: "जन्मदिन, पूजा व दैनिक बाज़ार", desc: "जन्मदिन सजावट, मुंडन, पूजा-हवन सामग्री, दिवाली व हर छोटे-बड़े फंक्शन का पूरा सामान।" },
+        ],
+        occHeading: "अवसर और बिज़नेस सेटअप चेकलिस्ट",
+        occSub: "कोई भी अवसर या बिज़नेस चुनें, सभी ज़रूरी सामान की लिस्ट देखें, अपनी चेकलिस्ट बनाएँ और डैशबोर्ड में सेव करें।",
+        tabOcc: "अवसर व समारोह (11)",
+        tabPur: "बिज़नेस सेटअप (9)",
+        clBtnAll: "सभी चुनें",
+        clBtnClear: "सभी हटाएँ",
+        clDeliveryLabel: "आप यह खरीदारी कैसे करना चाहते हैं?",
+        clOptDeliver: "हम सारा सामान खरीदकर पहुँचा दें",
+        clOptTour: "शॉपमैन के साथ वन-टू-वन गाइडेड टूर",
+        clBtnSave: "चेकलिस्ट डैशबोर्ड में सेव करें",
+        clNeedLogin: "चेकलिस्ट सेव करने के लिए कृपया पहले डैशबोर्ड से लॉगिन करें।",
+        clSavedOk: "चेकलिस्ट सेव हो गई! अब आप इसे अपने डैशबोर्ड में कभी भी देख सकते हैं।",
+        allPillars: "सभी स्तंभ",
+        subcatLabel: "उप-श्रेणियाँ:",
+        marketsHeading: "भौगोलिक बाज़ार हब: दिल्ली-एनसीआर, पैन-इंडिया और अंतरराष्ट्रीय",
+        marketsSub: "सत्यापित दुकानें और वर्चुअल स्टोरफ्रंट देखने के लिए कोई भी हब चुनें।",
+        geoAll: "सभी 58 हब",
+        geoDelhi: "दिल्ली-एनसीआर (28)",
+        geoIndia: "पैन-इंडिया इंडस्ट्रियल (23)",
+        geoIntl: "अंतरराष्ट्रीय (7)",
+        vendorsHeading: "सत्यापित वेंडर वर्चुअल स्टोरफ्रंट",
+        vendorsSub: "ऑनलाइन उत्पाद और छूट देखें। संपर्क नंबर सक्रिय पास से सुरक्षित हैं और ऑनलाइन भुगतान शॉपमैन की स्वीकृति के बाद ही खुलता है।",
+        openStorefront: "वर्चुअल स्टोरफ्रंट खोलें",
+        bookVisit: "गाइडेड विज़िट बुक करें",
+        phoneLocked: "फ़ोन और सटीक पता लॉक है — अनलॉक करने के लिए पास सक्रिय करें",
+        phoneUnlocked: "पास सक्रिय — संपर्क:",
+        noVendors: "वर्तमान फ़िल्टर से कोई वेंडर नहीं मिला। सभी देखने के लिए फ़िल्टर हटाएँ।",
+        showingCount: (n) => `${n} सत्यापित वेंडर प्रदर्शित`,
+        tourVisualTitle: "सूचीबद्ध शोरूम + अनलिस्टेड गुप्त थोक बाज़ार दोनों शामिल",
+        tourVisualDesc: "आपका नियुक्त शॉपमैन पैदल बाज़ार रूट, निजी कार या कमर्शियल टेम्पो लॉजिस्टिक्स, लाइव मोलभाव और डिजिटल बिल अपलोड सँभालता है।",
+        tourFormTitle: "गाइडेड शॉपिंग टूर और वाहन अनुमान कैलकुलेटर",
+        tourFormSub: "परिवार के सदस्यों, वाहन प्रकार और पिकअप स्थान के अनुसार तुरंत अनुमान देखें।",
+        reqName: "ग्राहक का पूरा नाम",
+        reqPhone: "मोबाइल नंबर",
+        reqGroup: "परिवार / समूह सदस्य",
+        reqVehicle: "पिकअप व ड्रॉप वाहन",
+        vehNone: "स्वयं का वाहन (केवल गाइड — ₹0)",
+        vehNormal: "नॉर्मल सेडान / एसयूवी कार (₹1,100)",
+        vehComm: "कमर्शियल टेम्पो / लोडर (₹2,400)",
+        reqPickup: "पिकअप स्थान",
+        reqDrop: "ड्रॉप स्थान",
+        reqUnlisted: "लिस्टेड दुकानों के अलावा बाज़ार की अनलिस्टेड दुकानें भी दिखाएँ",
+        reqNotes: "आवश्यक सामान व पसंदीदा बाज़ार",
+        estTitle: "अनुमानित कॉन्शियर्ज व वाहन शुल्क",
+        estNote: "इसमें शॉपमैन मार्गदर्शन, रूट प्लानिंग और रसीद वॉल्ट शामिल है",
+        submitTour: "टूर अनुरोध सबमिट करें",
+        plansHeading: "पारदर्शी सदस्यता प्लान",
+        plansSub: "मेहमान के रूप में सीमित मुफ़्त प्रीव्यू देखें या पूर्ण संपर्क व उन्नत फ़िल्टर के लिए पास सक्रिय करें।",
+        pl0Badge: "मुफ़्त प्रीव्यू",
+        pl0Title: "गेस्ट एक्सप्लोरर",
+        pl0Price: "₹0",
+        pl0List: ["श्रेणियाँ और वर्चुअल स्टोरफ्रंट देखें", "टूर और वाहन शुल्क का अनुमान लगाएँ", "शॉपमैन सहायता अनुरोध भेजें", "सीधे वेंडर फ़ोन नंबर छिपे रहते हैं"],
+        pl0Cta: "निःशुल्क खाता बनाएँ",
+        pl1Badge: "सबसे लोकप्रिय • परिवार व शादी",
+        pl1Title: "नॉर्मल शॉपिंग पास",
+        pl1Dur: "/ 30 दिन",
+        pl1List: ["दिल्ली-एनसीआर व रिटेल संपर्क अनलॉक", "समर्पित शॉपमैन और लाइव विज़िट ट्रैकिंग", "परिवार टूर व वाहन शेड्यूलिंग", "असीमित डिजिटल बिल वॉल्ट डाउनलोड"],
+        pl1Cta: "नॉर्मल पास सक्रिय करें",
+        pl2Badge: "व्यापार • फ़ैक्ट्री व बी2बी",
+        pl2Title: "इंडस्ट्रियल बिज़नेस पास",
+        pl2Dur: "/ 90 दिन",
+        pl2List: ["सभी 23 पैन-इंडिया व ग्लोबल फ़ैक्ट्री हब अनलॉक", "कमर्शियल टेम्पो व लोडर व्यवस्था", "मल्टी-सिटी प्रोक्योरमेंट टीम निरीक्षण", "जीएसटी बिल वॉल्ट व ऑर्डर स्वीकृति"],
+        pl2Cta: "इंडस्ट्रियल पास सक्रिय करें",
+        sfEscrow: "शॉपमैन पेमेंट लॉक सक्रिय: ग्राहक सीधे ऑनलाइन भुगतान नहीं कर सकता; नियुक्त शॉपमैन द्वारा सामान की जाँच व स्वीकृति के बाद ही भुगतान अनलॉक होता है।",
+        sfCatalog: "स्टोरफ्रंट उत्पाद सूची व छूट",
+        sfOrderBtn: "शॉपमैन-स्वीकृत ऑर्डर भेजें",
+        sfEmptyCart: "ऑर्डर अनुरोध बनाने के लिए ऊपर कम से कम 1 उत्पाद चुनें।",
+        sfNeedLogin: "ऑर्डर सबमिट करने के लिए कृपया ग्राहक खाते से पोर्टल (/dashboard) में लॉगिन करें।",
+        ftAbout: "बाज़ारचलो पारंपरिक बाज़ारों और पैन-इंडिया फ़ैक्ट्री केंद्रों को प्रशिक्षित शॉपमैन सत्यापन, वाहन व्यवस्था और सुरक्षित बिल वॉल्ट के साथ जोड़ता है।",
+        ftCols: [
+          { h: "प्रमुख बाज़ार", items: ["चाँदनी चौक ब्राइडल", "साउथ एक्सटेंशन शोरूम", "सूरत कपड़ा व हीरा मंडी", "पुणे ऑटो व सीएनसी", "मुरादाबाद पीतल निर्यात"] },
+          { h: "सेवा स्तंभ", items: ["पारिवारिक शादी शॉपिंग", "पैन-इंडिया थोक खरीद", "विला व लक्ज़री सोर्सिंग", "इवेंट व पंडाल सजावट", "वीडियो शॉपिंग सहायता"] },
+          { h: "पोर्टल लिंक", items: ["ग्राहक डैशबोर्ड (/dashboard)", "शॉपमैन वर्कबोर्ड (/dashboard)", "वेंडर स्टोरफ्रंट (/dashboard)", "सुपर एडमिन कंसोल (/admin)", "टूर बुक करें (#tour-section)"] },
+          { h: "सुरक्षा व एस्क्रो", items: ["फ़ोन ओटीपी सत्यापन", "शॉपमैन-स्वीकृत भुगतान", "आधिकारिक बिल वॉल्ट", "वाहन व टेम्पो सुविधा", "शुद्ध हिंदी / अंग्रेज़ी अनुभव"] },
+        ],
+        ftCopy: "© 2026 BazarChalo.com — गाइडेड शॉपिंग एवं प्रोक्योरमेंट कॉन्शियर्ज",
+        ftEscrow: "शुद्ध भाषा विकल्प • सत्यापित मध्यस्थ भुगतान",
+      },
+    };
+
+    let currentLang = "en";
+    let slideIndex = 0;
+    let slideTimer = null;
+    let state = { pillars: [], categories: [], regions: [], vendors: [], section: "", pillar: "", categoryId: null, regionId: null, buyingMode: "", q: "" };
+    let activeStorefrontVendor = null;
+    let cartQty = {};
+
+    function applyTranslations() {
+      const t = I18N[currentLang];
+      document.documentElement.lang = currentLang;
+      document.getElementById("btn-lang-en").classList.toggle("active", currentLang === "en");
+      document.getElementById("btn-lang-hi").classList.toggle("active", currentLang === "hi");
+
+      const mapIds = {
+        "txt-utility-left": t.utilityLeft,
+        "txt-util-tour": t.utilTour,
+        "txt-util-plans": t.utilPlans,
+        "txt-util-vendor": t.utilVendor,
+        "txt-util-admin": t.utilAdmin,
+        "txt-tagline": t.tagline,
+        "nav-categories": t.navCategories,
+        "nav-markets": t.navMarkets,
+        "nav-storefronts": t.navStorefronts,
+        "nav-tour": t.navTour,
+        "nav-plans": t.navPlans,
+        "btn-login-portal": t.loginPortal,
+        "btn-book-header": t.bookHeader,
+        "txt-search-title": t.searchTitle,
+        "txt-search-badge": t.searchBadge,
+        "btn-search-submit": t.searchBtn,
+        "lbl-kpi-pillars": t.kpiPillars,
+        "lbl-kpi-cats": t.kpiCats,
+        "lbl-kpi-subs": t.kpiSubs,
+        "lbl-kpi-hubs": t.kpiHubs,
+        "lbl-kpi-shopman": t.kpiShopman,
+        "txt-cat-heading": t.catHeading,
+        "txt-cat-sub": t.catSub,
+        "txt-subcat-label": t.subcatLabel,
+        "txt-markets-heading": t.marketsHeading,
+        "txt-markets-sub": t.marketsSub,
+        "geo-tab-all": t.geoAll,
+        "geo-tab-delhi": t.geoDelhi,
+        "geo-tab-india": t.geoIndia,
+        "geo-tab-intl": t.geoIntl,
+        "txt-vendors-heading": t.vendorsHeading,
+        "txt-vendors-sub": t.vendorsSub,
+        "txt-tour-visual-title": t.tourVisualTitle,
+        "txt-tour-visual-desc": t.tourVisualDesc,
+        "txt-tour-form-title": t.tourFormTitle,
+        "txt-tour-form-sub": t.tourFormSub,
+        "lbl-req-name": t.reqName,
+        "lbl-req-phone": t.reqPhone,
+        "lbl-req-group": t.reqGroup,
+        "lbl-req-vehicle": t.reqVehicle,
+        "lbl-req-pickup": t.reqPickup,
+        "lbl-req-drop": t.reqDrop,
+        "lbl-req-unlisted": t.reqUnlisted,
+        "lbl-req-notes": t.reqNotes,
+        "lbl-est-title": t.estTitle,
+        "lbl-est-note": t.estNote,
+        "btn-submit-tour": t.submitTour,
+        "txt-plans-heading": t.plansHeading,
+        "txt-plans-sub": t.plansSub,
+        "pl0-badge": t.pl0Badge, "pl0-title": t.pl0Title, "pl0-price": t.pl0Price, "pl0-cta": t.pl0Cta,
+        "pl1-badge": t.pl1Badge, "pl1-title": t.pl1Title, "pl1-dur": t.pl1Dur, "pl1-cta": t.pl1Cta,
+        "pl2-badge": t.pl2Badge, "pl2-title": t.pl2Title, "pl2-dur": t.pl2Dur, "pl2-cta": t.pl2Cta,
+        "sf-escrow-notice": t.sfEscrow,
+        "sf-catalog-heading": t.sfCatalog,
+        "sf-btn-order": t.sfOrderBtn,
+        "txt-occ-heading": t.occHeading,
+        "txt-occ-sub": t.occSub,
+        "btn-tab-occ": t.tabOcc,
+        "btn-tab-pur": t.tabPur,
+        "cl-btn-all": t.clBtnAll,
+        "cl-btn-clear": t.clBtnClear,
+        "cl-delivery-label": t.clDeliveryLabel,
+        "cl-opt-deliver": t.clOptDeliver,
+        "cl-opt-tour": t.clOptTour,
+        "cl-btn-save": t.clBtnSave,
+        "ft-about": t.ftAbout,
+        "ft-copy": t.ftCopy,
+        "ft-escrow": t.ftEscrow,
+      };
+      for (const [id, val] of Object.entries(mapIds)) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      }
+
+      document.getElementById("filter-q").placeholder = t.searchPlaceholder;
+      const fs = document.getElementById("filter-section");
+      fs.options[0].text = t.allRegions;
+      fs.options[1].text = t.delhiRegion;
+      fs.options[2].text = t.indiaRegion;
+      fs.options[3].text = t.intlRegion;
+
+      const fm = document.getElementById("filter-mode");
+      fm.options[0].text = t.allModes;
+      fm.options[1].text = t.retailMode;
+      fm.options[2].text = t.bulkMode;
+
+      const rv = document.getElementById("req-vehicle");
+      rv.options[0].text = t.vehNone;
+      rv.options[1].text = t.vehNormal;
+      rv.options[2].text = t.vehComm;
+
+      t.slides.forEach((s, i) => {
+        const idx = i + 1;
+        document.getElementById(`s${idx}-kicker`).textContent = s.kicker;
+        document.getElementById(`s${idx}-title`).textContent = s.title;
+        document.getElementById(`s${idx}-desc`).textContent = s.desc;
+        document.getElementById(`s${idx}-cta1`).textContent = s.cta1;
+        document.getElementById(`s${idx}-cta2`).textContent = s.cta2;
+      });
+
+      t.photoCards.forEach((pc, i) => {
+        const idx = i + 1;
+        document.getElementById(`pc${idx}-tag`).textContent = pc.tag;
+        document.getElementById(`pc${idx}-title`).textContent = pc.title;
+        document.getElementById(`pc${idx}-desc`).textContent = pc.desc;
+      });
+
+      document.getElementById("quick-cat-tiles").innerHTML = t.quickCats
+        .map((c) => `
+          <div class="cat-tile" onclick="${c.pillar ? `selectPillar('${c.pillar}')` : `quickSearch('${c.q}')`}">
+            <div class="cat-emoji">${c.icon}</div>
+            <h4>${c.title}</h4>
+            <span>${c.sub}</span>
+          </div>
+        `).join("");
+
+      ["pl0", "pl1", "pl2"].forEach((k, idx) => {
+        const list = idx === 0 ? t.pl0List : (idx === 1 ? t.pl1List : t.pl2List);
+        document.getElementById(`${k}-list`).innerHTML = list.map((x) => `<li>${x}</li>`).join("");
+      });
+
+      t.ftCols.forEach((col, i) => {
+        const idx = i + 1;
+        document.getElementById(`ft-col${idx}-h`).textContent = col.h;
+        document.getElementById(`ft-col${idx}-ul`).innerHTML = col.items.map((item) => {
+          if (item.includes("(/dashboard)")) return `<li><a href="/dashboard">${item.replace(" (/dashboard)", "")}</a></li>`;
+          if (item.includes("(/admin)")) return `<li><a href="/admin">${item.replace(" (/admin)", "")}</a></li>`;
+          if (item.includes("(#tour-section)")) return `<li><a href="#tour-section">${item.replace(" (#tour-section)", "")}</a></li>`;
+          return `<li><a href="#vendors-section">${item}</a></li>`;
+        }).join("");
+      });
+
+      renderPillars();
+      renderCategories();
+      renderHubs();
+      renderVendors();
+      updateCostEstimate();
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      applyTranslations();
+      loadOccasionsAndPurposes();
+    }
+
+    function goSlide(idx) {
+      const slides = document.querySelectorAll("#hero-slider .slide");
+      const dots = document.querySelectorAll("#slider-dots .slider-dot");
+      slideIndex = (idx + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle("active", i === slideIndex));
+      dots.forEach((d, i) => d.classList.toggle("active", i === slideIndex));
+    }
+
+    function moveSlide(delta) {
+      goSlide(slideIndex + delta);
+      resetSlideTimer();
+    }
+
+    function resetSlideTimer() {
+      if (slideTimer) clearInterval(slideTimer);
+      slideTimer = setInterval(() => goSlide(slideIndex + 1), 5000);
+    }
+
+    function quickSearch(keyword) {
+      document.getElementById("filter-q").value = keyword;
+      state.q = keyword;
+      loadVendors();
+      document.getElementById("vendors-section").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function selectPillar(slug) {
+      state.pillar = slug;
+      state.categoryId = null;
+      renderPillars();
+      await loadCategories();
+      document.getElementById("vendors-section").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function filterByGeo(sec) {
+      state.section = sec;
+      document.getElementById("filter-section").value = sec;
+      document.getElementById("geo-tab-all").classList.toggle("active", sec === "");
+      document.getElementById("geo-tab-delhi").classList.toggle("active", sec === "delhi_ncr");
+      document.getElementById("geo-tab-india").classList.toggle("active", sec === "pan_india");
+      document.getElementById("geo-tab-intl").classList.toggle("active", sec === "international");
+      renderHubs();
+      loadVendors();
+    }
+
+    async function applyDirectorySearch() {
+      state.section = document.getElementById("filter-section").value;
+      state.q = document.getElementById("filter-q").value.trim();
+      state.buyingMode = document.getElementById("filter-mode").value;
+      filterByGeo(state.section);
+      await loadCategories();
+      await loadVendors();
+      document.getElementById("vendors-section").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function renderPillars() {
+      const t = I18N[currentLang];
+      const box = document.getElementById("pillar-tabs");
+      if (!box) return;
+      const btns = [`<button type="button" class="tab-btn ${state.pillar === "" ? "active" : ""}" onclick="selectPillar('')">${t.allPillars}</button>`];
+      for (const p of state.pillars) {
+        const lbl = currentLang === "hi" ? (p.name_hi || p.name_en) : p.name_en;
+        btns.push(`<button type="button" class="tab-btn ${state.pillar === p.slug ? "active" : ""}" onclick="selectPillar('${p.slug}')">${lbl}</button>`);
+      }
+      box.innerHTML = btns.join("");
+    }
+
+    function renderCategories() {
+      const box = document.getElementById("category-pill-list");
+      if (!box) return;
+      box.innerHTML = state.categories.slice(0, 28).map((c) => {
+        const lbl = currentLang === "hi" ? (c.name_hi || c.name_en) : c.name_en;
+        return `<button type="button" class="sub-pill" onclick="selectCategory(${c.id})">${lbl}</button>`;
+      }).join("");
+    }
+
+    async function selectCategory(cid) {
+      state.categoryId = cid;
+      const subs = await fetch(`/api/subcategories?category_id=${cid}`).then((r) => r.json());
+      const box = document.getElementById("subcategory-box");
+      const list = document.getElementById("subcategory-pills");
+      if (subs.length) {
+        box.style.display = "block";
+        list.innerHTML = subs.map((s) => {
+          const lbl = currentLang === "hi" ? (s.name_hi || s.name_en) : s.name_en;
+          return `<span class="sub-pill" onclick="quickSearch('${(s.name_en || "").replace(/'/g, "")}')">${lbl}</span>`;
+        }).join("");
+      } else {
+        box.style.display = "none";
+      }
+      loadVendors();
+    }
+
+    function renderHubs() {
+      const box = document.getElementById("hub-chips");
+      if (!box) return;
+      const filtered = state.section ? state.regions.filter((r) => r.section === state.section) : state.regions;
+      box.innerHTML = filtered.slice(0, 24).map((r) => {
+        const lbl = currentLang === "hi" ? (r.hub_hi || r.hub_name) : r.hub_name;
+        return `<button type="button" class="hub-chip ${state.regionId === r.id ? "active" : ""}" onclick="selectRegion(${r.id})">📍 ${lbl} <small>${r.city}</small></button>`;
+      }).join("");
+    }
+
+    function selectRegion(rid) {
+      state.regionId = state.regionId === rid ? null : rid;
+      renderHubs();
+      loadVendors();
+    }
+
+    function renderVendors() {
+      const t = I18N[currentLang];
+      document.getElementById("vendor-filter-status").textContent = t.showingCount(state.vendors.length);
+      const grid = document.getElementById("vendor-grid");
+      if (!state.vendors.length) {
+        grid.innerHTML = `<div style="grid-column: 1/-1; background: #fff; padding: 28px; border-radius: 14px; border: 1px solid var(--border); text-align: center; color: var(--muted);">${t.noVendors}</div>`;
+        return;
+      }
+      const imgs = ["/assets/vendor_showcase.jpg", "/assets/hero_wedding_delhi.jpg", "/assets/hero_industrial_india.jpg", "/assets/hero_luxury_global.jpg", "/assets/hero_events_pandal.jpg"];
+      grid.innerHTML = state.vendors.map((v, i) => {
+        const img = imgs[i % imgs.length];
+        const cat = currentLang === "hi" ? (v.category_name_hi || v.category_name_en || "") : (v.category_name_en || "");
+        const lockHtml = !v.unlocked
+          ? `<div class="lock-box">🔒 ${t.phoneLocked}</div>`
+          : `<div class="unlock-box">✅ ${t.phoneUnlocked} ${v.phone || v.address || ""}</div>`;
+        return `
+          <div class="vendor-card">
+            <div class="vendor-cover">
+              <img src="${img}" alt="${v.name}" />
+              <div class="vendor-badges">
+                <span class="v-badge">${(v.buying_mode || "retail").toUpperCase()}</span>
+                <span class="v-badge verified">★ ${(v.rating || 4.8).toFixed(1)}</span>
+              </div>
+            </div>
+            <div class="vendor-body">
+              <div class="vendor-title">${v.name}</div>
+              <div class="vendor-meta">${cat} • ${v.hub_name || v.city || ""}</div>
+              ${lockHtml}
+              <div class="vendor-foot">
+                <button type="button" class="btn btn-primary" onclick="openStorefront(${v.id})">${t.openStorefront}</button>
+                <a href="#tour-section" class="btn btn-outline">${t.bookVisit}</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function loadCategories() {
+      const qs = new URLSearchParams();
+      if (state.pillar) qs.set("pillar", state.pillar);
+      if (state.q) qs.set("q", state.q);
+      state.categories = await fetch(`/api/categories?${qs.toString()}`).then((r) => r.json());
+      renderCategories();
+    }
+
+    async function loadVendors() {
+      const qs = new URLSearchParams({ public: "1" });
+      if (state.section) qs.set("section", state.section);
+      if (state.regionId) qs.set("region_id", state.regionId);
+      if (state.categoryId) qs.set("category_id", state.categoryId);
+      if (state.buyingMode) qs.set("buying_mode", state.buyingMode);
+      if (state.q) qs.set("q", state.q);
+      state.vendors = await fetch(`/api/vendors?${qs.toString()}`).then((r) => r.json());
+      renderVendors();
+    }
+
+    function updateCostEstimate() {
+      const grp = parseInt(document.getElementById("req-group").value || "2", 10);
+      const veh = document.getElementById("req-vehicle").value;
+      const vehFee = veh === "none" ? 0 : (veh === "commercial" ? 2400 : 1100);
+      const total = 900 + vehFee + Math.max(0, grp - 2) * 300;
+      document.getElementById("est-cost-display").textContent = `₹${total.toLocaleString("en-IN")}`;
+      return total;
+    }
+
+    async function submitTourRequest() {
+      const fb = document.getElementById("tour-feedback");
+      fb.textContent = "...";
+      const payload = {
+        customer_name: document.getElementById("req-name").value.trim(),
+        customer_phone: document.getElementById("req-phone").value.trim(),
+        group_size: parseInt(document.getElementById("req-group").value || "2", 10),
+        vehicle_required: document.getElementById("req-vehicle").value,
+        has_own_vehicle: document.getElementById("req-vehicle").value === "none",
+        pickup_location: document.getElementById("req-pickup").value.trim(),
+        drop_location: document.getElementById("req-drop").value.trim(),
+        include_unlisted_shops: document.getElementById("req-unlisted").checked ? 1 : 0,
+        estimated_cost_inr: updateCostEstimate(),
+        occasion_notes: document.getElementById("req-notes").value.trim(),
+      };
+      const res = await fetch("/api/requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        fb.style.color = "var(--success)";
+        fb.textContent = currentLang === "hi"
+          ? `अनुरोध #${data.id} दर्ज हो गया है! अनुमानित शुल्क: ₹${data.estimated_cost_inr}`
+          : `Request #${data.id} logged! Estimated fee: ₹${data.estimated_cost_inr}`;
+      } else {
+        fb.style.color = "#b91c1c";
+        fb.textContent = data.error || "Error";
+      }
+    }
+
+    async function openStorefront(vendorId) {
+      const t = I18N[currentLang];
+      const data = await fetch(`/api/storefront?vendor_id=${vendorId}`).then((r) => r.json());
+      activeStorefrontVendor = data.vendor || { id: vendorId, name: "Verified Storefront" };
+      cartQty = {};
+      document.getElementById("sf-vendor-name").textContent = activeStorefrontVendor.name;
+      document.getElementById("sf-vendor-meta").textContent = `${activeStorefrontVendor.hub_name || activeStorefrontVendor.city || ""} • ${(activeStorefrontVendor.buying_mode || "retail").toUpperCase()}`;
+      document.getElementById("sf-contact-box").innerHTML = !activeStorefrontVendor.unlocked
+        ? `<div class="lock-box">🔒 ${t.phoneLocked}</div>`
+        : `<div class="unlock-box">✅ ${t.phoneUnlocked} ${activeStorefrontVendor.phone || ""} • ${activeStorefrontVendor.address || ""}</div>`;
+
+      const prods = data.products || [];
+      document.getElementById("sf-sku-grid").innerHTML = prods.length ? prods.map((p) => {
+        const mrp = Math.round(p.price_inr || 0);
+        const sale = Math.round(p.sale_price_inr || mrp);
+        const img = p.image_url || "/assets/vendor_showcase.jpg";
+        return `
+          <div class="sku-card">
+            <img src="${img}" alt="${p.title}" />
+            <div style="flex: 1;">
+              <div style="font-size: 13.5px; font-weight: 800; color: var(--navy);">${p.title}</div>
+              <div style="font-size: 11.5px; color: var(--muted);">${p.offer_badge || p.sku}</div>
+              <div style="margin-top: 4px; display: flex; align-items: center; gap: 8px;">
+                <span class="sale-price">₹${sale.toLocaleString("en-IN")}</span>
+                ${sale < mrp ? `<span class="strike">₹${mrp.toLocaleString("en-IN")}</span>` : ""}
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <button type="button" class="btn btn-outline" style="padding: 4px 10px;" onclick="updateCartQty(${p.id}, -1)">-</button>
+              <strong id="qty-${p.id}">0</strong>
+              <button type="button" class="btn btn-outline" style="padding: 4px 10px;" onclick="updateCartQty(${p.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div style="color: var(--muted); font-size: 13px;">Catalog items coming soon from vendor inventory.</div>`;
+
+      document.getElementById("sf-order-msg").textContent = "";
+      refreshCartSummary();
+      document.getElementById("storefront-modal").classList.add("open");
+    }
+
+    function updateCartQty(pid, delta) {
+      cartQty[pid] = Math.max(0, (cartQty[pid] || 0) + delta);
+      const el = document.getElementById(`qty-${pid}`);
+      if (el) el.textContent = cartQty[pid];
+      refreshCartSummary();
+    }
+
+    function refreshCartSummary() {
+      const t = I18N[currentLang];
+      const count = Object.values(cartQty).reduce((a, b) => a + b, 0);
+      document.getElementById("sf-cart-summary").textContent = count > 0
+        ? (currentLang === "hi" ? `चुने गए आइटम: ${count}` : `Selected Items: ${count}`)
+        : t.sfEmptyCart;
+      document.getElementById("sf-cart-sub").textContent = t.sfEscrow;
+    }
+
+    async function submitStorefrontOrder() {
+      const t = I18N[currentLang];
+      const msg = document.getElementById("sf-order-msg");
+      const items = Object.entries(cartQty).filter(([, q]) => q > 0).map(([pid, qty]) => ({ product_id: Number(pid), qty }));
+      if (!items.length) {
+        msg.style.color = "#b91c1c";
+        msg.textContent = t.sfEmptyCart;
+        return;
+      }
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ vendor_id: activeStorefrontVendor.id, items, lang: currentLang }),
+      });
+      const data = await res.json();
+      if (res.status === 401 || res.status === 403) {
+        msg.style.color = "#b45309";
+        msg.textContent = t.sfNeedLogin;
+        return;
+      }
+      if (res.ok) {
+        msg.style.color = "var(--success)";
+        msg.textContent = currentLang === "hi"
+          ? `ऑर्डर #${data.id} (₹${data.total_net_inr}) सबमिट हुआ! शॉपमैन की स्वीकृति के बाद डैशबोर्ड से भुगतान खुलेगा।`
+          : `Order #${data.id} (INR ${data.total_net_inr}) submitted! Online payment unlocks in your Dashboard after Shopman inspection.`;
+      } else {
+        msg.style.color = "#b91c1c";
+        msg.textContent = data.error || "Error";
+      }
+    }
+
+    function closeStorefront() {
+      document.getElementById("storefront-modal").classList.remove("open");
+    }
+
+    // ── V3: Smart Autocomplete, Occasion/Purpose Explorer & Checklist ──
+    let v3OccTab = "occasions";
+    let v3Occasions = [];
+    let v3Purposes = [];
+    let activeChecklist = { slug: "", type: "occasion", name: "", items: [], checked: new Set() };
+    let acDebounce = null;
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function highlightMatch(text, query) {
+      const safe = escapeHtml(text);
+      if (!query) return safe;
+      const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "ig");
+      return safe.replace(re, '<span class="ac-highlight">$1</span>');
+    }
+
+    async function onSearchInput(val) {
+      const box = document.getElementById("ac-dropdown");
+      const q = (val || "").trim();
+      if (!q) {
+        box.classList.remove("open");
+        box.innerHTML = "";
+        return;
+      }
+      clearTimeout(acDebounce);
+      acDebounce = setTimeout(async () => {
+        try {
+          const res = await fetch(`/api/search/autocomplete?q=${encodeURIComponent(q)}&lang=${currentLang}&limit=12`);
+          const data = await res.json();
+          const results = data.results || [];
+          if (!results.length) {
+            box.classList.remove("open");
+            return;
+          }
+          box.innerHTML = results.map((r) => `
+            <div class="ac-item" onclick="pickAutocomplete('${escapeHtml(r.slug)}', '${escapeHtml(r.type)}', '${escapeHtml(r.label)}')">
+              <span>${r.icon || "🔍"} ${highlightMatch(r.label, q)}</span>
+              <span class="ac-ctx">${escapeHtml(r.context || r.type)}</span>
+            </div>
+          `).join("");
+          box.classList.add("open");
+        } catch (e) {
+          box.classList.remove("open");
+        }
+      }, 120);
+    }
+
+    function pickAutocomplete(slug, type, label) {
+      document.getElementById("ac-dropdown").classList.remove("open");
+      document.getElementById("filter-q").value = label;
+      if (slug && (type === "occasion" || type === "purpose")) {
+        openOccasionChecklist(slug, type);
+      } else {
+        applyDirectorySearch();
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-field-ac")) {
+        const box = document.getElementById("ac-dropdown");
+        if (box) box.classList.remove("open");
+      }
+    });
+
+    async function loadOccasionsAndPurposes() {
+      const [occ, pur] = await Promise.all([
+        fetch(`/api/occasions?lang=${currentLang}`).then((r) => r.json()),
+        fetch(`/api/purposes?lang=${currentLang}`).then((r) => r.json()),
+      ]);
+      v3Occasions = Array.isArray(occ) ? occ : [];
+      v3Purposes = Array.isArray(pur) ? pur : [];
+      renderOccGrid();
+    }
+
+    function switchOccTab(tab) {
+      v3OccTab = tab;
+      document.getElementById("btn-tab-occ").classList.toggle("active", tab === "occasions");
+      document.getElementById("btn-tab-pur").classList.toggle("active", tab === "purposes");
+      renderOccGrid();
+    }
+
+    function renderOccGrid() {
+      const list = v3OccTab === "occasions" ? v3Occasions : v3Purposes;
+      const type = v3OccTab === "occasions" ? "occasion" : "purpose";
+      const grid = document.getElementById("occ-grid");
+      if (!grid) return;
+      const itemLbl = currentLang === "hi" ? "सामान की सूची" : "items checklist";
+      grid.innerHTML = list.map((o) => `
+        <div class="occ-card" onclick="openOccasionChecklist('${escapeHtml(o.slug)}', '${type}')">
+          <div class="occ-icon">${o.icon || "📋"}</div>
+          <div class="occ-title">${escapeHtml(o.name)}</div>
+          <div class="occ-count">${o.item_count} ${itemLbl} →</div>
+        </div>
+      `).join("");
+    }
+
+    async function openOccasionChecklist(slug, type) {
+      const res = await fetch(`/api/occasion-items?slug=${encodeURIComponent(slug)}&lang=${currentLang}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      activeChecklist = { slug, type, name: data.name, items: data.items || [], checked: new Set() };
+      document.getElementById("cl-modal-title").textContent = `${data.icon || "📋"} ${data.name}`;
+      document.getElementById("cl-modal-sub").textContent = currentLang === "hi"
+        ? "जो सामान खरीदना है उसे चुनें और अपनी चेकलिस्ट सेव करें।"
+        : "Check the items you need and save this checklist to your dashboard.";
+      document.getElementById("cl-save-msg").textContent = "";
+
+      const filtersBar = document.getElementById("cl-filters-bar");
+      filtersBar.innerHTML = "";
+      if (data.filters) {
+        for (const [fk, vals] of Object.entries(data.filters)) {
+          const sel = document.createElement("select");
+          sel.style.cssText = "padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:12.5px;";
+          sel.innerHTML = `<option value="">${escapeHtml(fk.replace(/_/g, " ").toUpperCase())}</option>` +
+            vals.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+          filtersBar.appendChild(sel);
+        }
+      }
+      renderChecklistItems();
+      document.getElementById("checklist-modal").classList.add("open");
+    }
+
+    function renderChecklistItems() {
+      const box = document.getElementById("cl-items-list");
+      box.innerHTML = activeChecklist.items.map((it, idx) => {
+        const isChk = activeChecklist.checked.has(it.name);
+        return `
+          <label class="cl-item-row ${isChk ? "checked" : ""}">
+            <input type="checkbox" ${isChk ? "checked" : ""} onchange="toggleChecklistItem(${idx}, this.checked)" />
+            <span>${escapeHtml(it.name)}</span>
+          </label>
+        `;
+      }).join("");
+      document.getElementById("cl-selected-count").textContent = currentLang === "hi"
+        ? `चुने गए आइटम: ${activeChecklist.checked.size} / ${activeChecklist.items.length}`
+        : `Selected items: ${activeChecklist.checked.size} / ${activeChecklist.items.length}`;
+    }
+
+    function toggleChecklistItem(idx, checked) {
+      const name = activeChecklist.items[idx]?.name;
+      if (!name) return;
+      if (checked) activeChecklist.checked.add(name);
+      else activeChecklist.checked.delete(name);
+      renderChecklistItems();
+    }
+
+    function selectAllChecklist(flag) {
+      activeChecklist.checked.clear();
+      if (flag) activeChecklist.items.forEach((it) => activeChecklist.checked.add(it.name));
+      renderChecklistItems();
+    }
+
+    async function saveCurrentChecklist() {
+      const t = I18N[currentLang];
+      const msg = document.getElementById("cl-save-msg");
+      const delivery = document.getElementById("cl-delivery-mode").value;
+      const createRes = await fetch("/api/my/checklists", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: activeChecklist.slug, type: activeChecklist.type, delivery_mode: delivery }),
+      });
+      if (createRes.status === 401) {
+        msg.style.color = "#b45309";
+        msg.textContent = t.clNeedLogin;
+        return;
+      }
+      const created = await createRes.json();
+      if (!createRes.ok) {
+        msg.style.color = "#b91c1c";
+        msg.textContent = created.error || "Error";
+        return;
+      }
+      await fetch("/api/my/checklist/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: created.id, checked_items: Array.from(activeChecklist.checked), delivery_mode: delivery }),
+      });
+      msg.style.color = "var(--success)";
+      msg.textContent = t.clSavedOk;
+    }
+
+    function closeChecklistModal() {
+      document.getElementById("checklist-modal").classList.remove("open");
+    }
+
+    async function boot() {
+      const [overview, pillars, categories, regions, vendors] = await Promise.all([
+        fetch("/api/overview").then((r) => r.json()),
+        fetch("/api/pillars").then((r) => r.json()),
+        fetch("/api/categories").then((r) => r.json()),
+        fetch("/api/regions").then((r) => r.json()),
+        fetch("/api/vendors?public=1").then((r) => r.json()),
+      ]);
+      document.getElementById("kpi-pillars").textContent = overview.pillars ?? 5;
+      document.getElementById("kpi-cats").textContent = overview.categories ?? 158;
+      document.getElementById("kpi-subs").textContent = overview.sub_categories ?? 632;
+      document.getElementById("kpi-hubs").textContent = overview.regions ?? 58;
+      state.pillars = pillars;
+      state.categories = categories;
+      state.regions = regions;
+      state.vendors = vendors;
+      applyTranslations();
+      loadOccasionsAndPurposes();
+      resetSlideTimer();
+    }
+    boot();
+  </script>
+</body>
+</html>

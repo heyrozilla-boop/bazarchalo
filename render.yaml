@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: bazarchalo
+    runtime: python
+    plan: free
+    buildCommand: "python3 backend/db.py --seed"
+    startCommand: "python3 backend/server.py"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9

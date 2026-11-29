@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BazarChalo.com — Master Taxonomy & Directory Admin</title>
+  <style>
+    :root { --bg: #f4f8fc; --card: #ffffff; --ink: #0f172a; --muted: #475569; --accent: #0076d7; --border: #e2e8f0; --ncr: #0284c7; --pan: #0369a1; --intl: #2563eb; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); }
+    header { background: #ffffff; color: var(--ink); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    header h1 { margin: 0; font-size: 18px; color: var(--accent); }
+    header small { color: var(--muted); display: block; font-size: 12px; }
+    main { max-width: 1320px; margin: 0 auto; padding: 20px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .stat b { display: block; font-size: 24px; color: var(--accent); }
+    .stat span { font-size: 12px; color: var(--muted); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab { padding: 8px 14px; border: 1px solid var(--border); background: var(--card); border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .card h2, .card h3 { margin-top: 0; font-size: 16px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    input, select, textarea { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; width: 100%; }
+    .filters input, .filters select { width: auto; min-width: 180px; }
+    button.primary { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 9px 14px; font-weight: 600; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #faf8f5; font-size: 12px; color: var(--muted); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .badge.delhi_ncr { background: #ccfbf1; color: var(--ncr); }
+    .badge.pan_india { background: #fef3c7; color: var(--pan); }
+    .badge.international { background: #e0e7ff; color: var(--intl); }
+    .badge.hybrid { background: #f3e8ff; color: #6b21a8; }
+    form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .msg { font-size: 12px; margin-top: 6px; color: #0f766e; }
+  </style>
+</head>
+<body>
+<header>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <img src="/assets/logo.jpg" alt="BazarChalo" style="width:40px;height:40px;border-radius:10px;border:1px solid #bae6fd;object-fit:cover;" />
+    <div>
+      <h1>BazarChalo — Master Taxonomy & Directory Admin</h1>
+      <small>Delhi-NCR Core Hub • Pan-India State & Industrial Clusters • International Concierge</small>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <a href="/" style="color:var(--accent);text-decoration:none;border:1px solid var(--border);padding:6px 10px;border-radius:6px;font-size:12px;font-weight:600;">← Public Directory</a>
+    <a href="/dashboard" style="background:var(--accent);color:#fff;text-decoration:none;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:600;">4-Role Dashboards →</a>
+    <div id="statusBadge" style="font-size:12px;color:var(--muted);">Loading...</div>
+  </div>
+</header>
+
+<main>
+  <section class="stats" id="statsGrid"></section>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('taxonomy', this)">150+ Categories & Sub-Categories</button>
+    <button class="tab" onclick="showTab('regions', this)">Regions (NCR / Pan-India / International)</button>
+    <button class="tab" onclick="showTab('vendors', this)">Vendors & Add New</button>
+    <button class="tab" onclick="showTab('experts', this)">Expert Buddies & Requests</button>
+  </div>
+
+  <!-- TAXONOMY TAB -->
+  <section id="tab-taxonomy" class="panel active grid-2">
+    <div class="card">
+      <h2>Browse Categories</h2>
+      <div class="filters">
+        <select id="pillarFilter" onchange="loadCategories()"><option value="">All Pillars</option></select>
+        <select id="geoFilter" onchange="loadCategories()">
+          <option value="">All Geo Scopes</option>
+          <option value="delhi_ncr">Delhi-NCR</option>
+          <option value="pan_india">Pan-India</option>
+          <option value="international">International</option>
+          <option value="hybrid">Hybrid</option>
+        </select>
+        <input id="catSearch" placeholder="Search English / Hindi / keyword..." oninput="loadCategories()" />
+      </div>
+      <div style="max-height:560px; overflow:auto;">
+        <table>
+          <thead><tr><th>Category (EN / HI)</th><th>Scope</th><th>Mode</th><th>Subs</th></tr></thead>
+          <tbody id="catTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2 id="subTitle">Select a Category to View Sub-Categories</h2>
+        <div id="subList" style="max-height:260px; overflow:auto;"></div>
+      </div>
+
+      <div class="card">
+        <h3>Add New Category</h3>
+        <form onsubmit="submitForm(event, '/api/categories', 'catMsg', () => { loadOverview(); loadCategories(); })">
+          <div class="row">
+            <select name="pillar_slug" id="newCatPillar" required></select>
+            <select name="geo_scope">
+              <option value="delhi_ncr">Delhi-NCR</option>
+              <option value="pan_india">Pan-India</option>
+              <option value="international">International</option>
+              <option value="hybrid">Hybrid</option>
+            </select>
+          </div>
+          <div class="row">
+            <input name="name_en" placeholder="Category Name (English)" required />
+            <input name="name_hi" placeholder="श्रेणी का नाम (Hindi)" required />
+          </div>
+          <div class="row">
+            <select name="buying_modes">
+              <option value="both">Retail & Bulk</option>
+              <option value="retail">Retail Only</option>
+              <option value="bulk">Bulk / B2B</option>
+              <option value="closure">Closure / Liquidation</option>
+            </select>
+            <input name="keywords" placeholder="Keywords (comma separated)" />
+          </div>
+          <button class="primary" type="submit">+ Add Category</button>
+          <div class="msg" id="catMsg"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- REGIONS TAB -->
+  <section id="tab-regions" class="panel grid-2">
+    <div class="card">
+      <h2>Highlighted Geographic Sections</h2>
+      <div class="filters">
+        <select id="sectionFilter" onchange="loadRegions()">
+          <option value="">All Sections</option>
+          <option value="delhi_ncr">Delhi-NCR Hub</option>
+          <option value="pan_india">Pan-India (State & Industrial)</option>
+          <option value="international">International / Global</option>
+        </select>
+        <input id="stateFilter" placeholder="Filter by State (e.g., Gujarat, Delhi)..." oninput="loadRegions()" />
+      </div>
+      <div style="max-height:560px; overflow:auto;">
+        <table>
+          <thead><tr><th>Section</th><th>State / City</th><th>Market / Industrial Cluster</th><th>Specialty</th></tr></thead>
+          <tbody id="regTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Add Market / State Cluster / Global Hub</h3>
+      <form onsubmit="submitForm(event, '/api/regions', 'regMsg', () => { loadOverview(); loadRegions(); })">
+        <div class="row">
+          <select name="section" required>
+            <option value="delhi_ncr">Delhi-NCR</option>
+            <option value="pan_india">Pan-India</option>
+            <option value="international">International</option>
+          </select>
+          <input name="country" value="India" required />
+        </div>
+        <div class="row">
+          <input name="state" placeholder="State (e.g., Gujarat, Delhi)" required />
+          <input name="city" placeholder="City (e.g., Surat, New Delhi)" required />
+        </div>
+        <div class="row">
+          <input name="hub_name" placeholder="Market / Cluster Name" required />
+          <select name="hub_type">
+            <option value="retail_market">Retail Market</option>
+            <option value="wholesale_market">Wholesale Market</option>
+            <option value="luxury_district">Luxury District</option>
+            <option value="industrial_cluster">Industrial Cluster</option>
+            <option value="commercial_hub">Commercial Hub</option>
+            <option value="global_sourcing_hub">Global Sourcing Hub</option>
+          </select>
+        </div>
+        <div class="row">
+          <input name="zone_or_area" placeholder="Zone / Area" />
+          <input name="closed_day" placeholder="Closed Day (e.g., Sunday)" />
+        </div>
+        <textarea name="specialty" rows="2" placeholder="Specialty (e.g., Chemical reactors, bridal lehengas)"></textarea>
+        <p><label><input type="checkbox" name="is_highlighted" value="1" style="width:auto" checked /> Highlight in Main Directory</label></p>
+        <button class="primary" type="submit">+ Add Regional Hub</button>
+        <div class="msg" id="regMsg"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- VENDORS TAB -->
+  <section id="tab-vendors" class="panel grid-2">
+    <div class="card">
+      <h2>Vendor Directory</h2>
+      <div class="filters">
+        <select id="vendorSectionFilter" onchange="loadVendors()">
+          <option value="">All Sections</option>
+          <option value="delhi_ncr">Delhi-NCR</option>
+          <option value="pan_india">Pan-India</option>
+          <option value="international">International</option>
+        </select>
+        <input id="vendorSearch" placeholder="Search vendor name / address..." oninput="loadVendors()" />
+      </div>
+      <div style="max-height:560px; overflow:auto;">
+        <table>
+          <thead><tr><th>Vendor</th><th>Category</th><th>Region</th><th>Mode / Tier</th><th>Source</th></tr></thead>
+          <tbody id="vendorTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Add Vendor / Factory / Showroom</h3>
+      <form onsubmit="submitForm(event, '/api/vendors', 'vendorMsg', () => { loadOverview(); loadVendors(); })">
+        <div class="row">
+          <input name="name" placeholder="Business / Showroom Name" required />
+          <input name="gstin" placeholder="GSTIN (Optional)" />
+        </div>
+        <div class="row">
+          <select name="category_id" id="vendorCatSelect" required></select>
+          <select name="region_id" id="vendorRegSelect" required></select>
+        </div>
+        <div class="row">
+          <input name="phone" placeholder="Phone" />
+          <input name="whatsapp" placeholder="WhatsApp" />
+        </div>
+        <div class="row">
+          <select name="buying_mode">
+            <option value="both">Retail & Bulk</option>
+            <option value="retail">Retail</option>
+            <option value="bulk">Bulk / Wholesale / Plant</option>
+          </select>
+          <select name="price_tier">
+            <option value="mid">Mid-Range</option>
+            <option value="budget">Budget</option>
+            <option value="premium">Premium</option>
+            <option value="luxury">Luxury</option>
+          </select>
+        </div>
+        <div class="row">
+          <input name="address" placeholder="Full Address" />
+          <select name="source">
+            <option value="manual">Manual / Field Team</option>
+            <option value="trade_association">Trade Association</option>
+            <option value="msme_udyam">MSME / Udyam</option>
+            <option value="google_places">Google Places API</option>
+            <option value="mappls">Mappls API</option>
+          </select>
+        </div>
+        <textarea name="notes" rows="2" placeholder="Bargaining scope, delivery, minimum order notes"></textarea>
+        <p><label><input type="checkbox" name="verified" value="1" style="width:auto" /> Mark Verified</label></p>
+        <button class="primary" type="submit">+ Add Vendor</button>
+        <div class="msg" id="vendorMsg"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Auto-Populate via Google Places / Mappls / OpenStreetMap</h3>
+      <form onsubmit="submitForm(event, '/api/ingest', 'ingestMsg', () => { loadOverview(); loadVendors(); })">
+        <div class="row">
+          <select name="provider" id="ingestProvider" required>
+            <option value="photon_batch">OpenStreetMap Photon Fast Batch (No API Key)</option>
+            <option value="osm_batch">OpenStreetMap Overpass Batch (No API Key Needed)</option>
+            <option value="google_places">Google Places API (New)</option>
+            <option value="mappls">Mappls (MapmyIndia) API</option>
+          </select>
+          <input name="api_key" type="password" placeholder="API Key / Access Token (for Google / Mappls)" />
+        </div>
+        <div class="row">
+          <input name="query" placeholder="Query (e.g., Bridal Lehenga Chandni Chowk)" />
+          <input name="category_slug" placeholder="Category slug (e.g., bridal-lehenga-trousseau)" />
+        </div>
+        <div class="row">
+          <input name="hub_name" placeholder="Hub Name (e.g., Chandni Chowk & Kinari Bazar)" />
+          <input name="limit" type="number" value="15" min="1" max="50" />
+        </div>
+        <button class="primary" type="submit">Run Vendor Ingestion</button>
+        <div class="msg" id="ingestMsg"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- EXPERTS & REQUESTS TAB -->
+  <section id="tab-experts" class="panel grid-2">
+    <div class="card">
+      <h2>Expert Shopping Buddies & Industry Consultants</h2>
+      <table>
+        <thead><tr><th>Expert</th><th>Scope</th><th>Pillar / Category</th><th>Languages</th><th>Modes</th></tr></thead>
+        <tbody id="expertTable"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Register Domain Expert</h3>
+      <form onsubmit="submitForm(event, '/api/experts', 'expMsg', () => { loadOverview(); loadExperts(); })">
+        <div class="row">
+          <input name="full_name" placeholder="Expert Full Name" required />
+          <input name="phone" placeholder="Phone" />
+        </div>
+        <div class="row">
+          <select name="service_scope">
+            <option value="delhi_ncr">Delhi-NCR</option>
+            <option value="pan_india">Pan-India (Industrial/State)</option>
+            <option value="international">International</option>
+          </select>
+          <input name="languages" value="Hindi, English" placeholder="Languages" />
+        </div>
+        <div class="row">
+          <input name="modes" value="in_person_guide, video_shopping" placeholder="Modes (comma separated)" />
+          <input name="experience_years" type="number" value="5" min="1" />
+        </div>
+        <button class="primary" type="submit">+ Add Expert Buddy</button>
+        <div class="msg" id="expMsg"></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<script>
+function showTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+async function fetchJson(url) {
+  const res = await fetch(url);
+  return res.json();
+}
+
+async function loadOverview() {
+  const o = await fetchJson('/api/overview');
+  const sec = o.regions_by_section || {};
+  document.getElementById('statusBadge').textContent = `${o.categories} Categories • ${o.sub_categories} Sub-Categories • ${o.regions} Hubs`;
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat"><b>${o.pillars}</b><span>Core Pillars</span></div>
+    <div class="stat"><b>${o.categories}</b><span>Categories</span></div>
+    <div class="stat"><b>${o.sub_categories}</b><span>Sub-Categories</span></div>
+    <div class="stat"><b>${sec.delhi_ncr || 0}</b><span>Delhi-NCR Hubs</span></div>
+    <div class="stat"><b>${sec.pan_india || 0}</b><span>Pan-India Clusters</span></div>
+    <div class="stat"><b>${sec.international || 0}</b><span>International Hubs</span></div>
+    <div class="stat"><b>${o.vendors}</b><span>Vendors Added</span></div>
+    <div class="stat"><b>${o.experts}</b><span>Expert Buddies</span></div>
+  `;
+}
+
+async function loadPillars() {
+  const pillars = await fetchJson('/api/pillars');
+  const opts = pillars.map(p => `<option value="${p.slug}">${p.name_en} (${p.category_count})</option>`).join('');
+  document.getElementById('pillarFilter').innerHTML = '<option value="">All Pillars</option>' + opts;
+  document.getElementById('newCatPillar').innerHTML = opts;
+}
+
+async function loadCategories() {
+  const p = document.getElementById('pillarFilter').value;
+  const g = document.getElementById('geoFilter').value;
+  const q = document.getElementById('catSearch').value;
+  const params = new URLSearchParams();
+  if (p) params.set('pillar', p);
+  if (g) params.set('geo', g);
+  if (q) params.set('q', q);
+  const rows = await fetchJson('/api/categories?' + params.toString());
+  document.getElementById('catTable').innerHTML = rows.map(c => `
+    <tr style="cursor:pointer" onclick="loadSubCategories(${c.id}, '${c.name_en.replace(/'/g, "\\'")}')">
+      <td><b>${c.name_en}</b><br/><span style="color:#6b6259">${c.name_hi}</span></td>
+      <td><span class="badge ${c.geo_scope}">${c.geo_scope}</span></td>
+      <td>${c.buying_modes}</td>
+      <td>${c.sub_category_count}</td>
+    </tr>
+  `).join('');
+
+  if (!p && !g && !q) {
+    document.getElementById('vendorCatSelect').innerHTML = rows.map(c => `<option value="${c.id}">${c.name_en}</option>`).join('');
+  }
+}
+
+async function loadSubCategories(catId, name) {
+  document.getElementById('subTitle').textContent = `Sub-Categories: ${name}`;
+  const subs = await fetchJson('/api/subcategories?category_id=' + catId);
+  document.getElementById('subList').innerHTML = subs.map(s => `
+    <div style="padding:8px 0; border-bottom:1px solid #eee;">
+      <b>${s.name_en}</b> — <span style="color:#6b6259">${s.name_hi}</span>
+      <div style="font-size:12px; color:#555; margin-top:3px;">Items: ${(s.sample_items || []).join(', ')} (${s.typical_budget_tier})</div>
+    </div>
+  `).join('');
+}
+
+async function loadRegions() {
+  const s = document.getElementById('sectionFilter').value;
+  const st = document.getElementById('stateFilter').value;
+  const params = new URLSearchParams();
+  if (s) params.set('section', s);
+  if (st) params.set('state', st);
+  const rows = await fetchJson('/api/regions?' + params.toString());
+  document.getElementById('regTable').innerHTML = rows.map(r => `
+    <tr>
+      <td><span class="badge ${r.section}">${r.section}</span></td>
+      <td><b>${r.state}</b><br/>${r.city}</td>
+      <td><b>${r.hub_name}</b><br/><small>${r.zone_or_area}</small></td>
+      <td>${r.specialty}</td>
+    </tr>
+  `).join('');
+
+  if (!s && !st) {
+    document.getElementById('vendorRegSelect').innerHTML = rows.map(r => `<option value="${r.id}">[${r.section}] ${r.hub_name} (${r.city})</option>`).join('');
+  }
+}
+
+async function loadVendors() {
+  const s = document.getElementById('vendorSectionFilter').value;
+  const q = document.getElementById('vendorSearch').value;
+  const params = new URLSearchParams();
+  if (s) params.set('section', s);
+  if (q) params.set('q', q);
+  const rows = await fetchJson('/api/vendors?' + params.toString());
+  document.getElementById('vendorTable').innerHTML = rows.length
+    ? rows.map(v => `<tr><td><b>${v.name}</b><br/><small>${v.address || ''}</small></td><td>${v.category_name_en}</td><td>${v.hub_name}</td><td>${v.buying_mode} / ${v.price_tier}</td><td>${v.source}</td></tr>`).join('')
+    : '<tr><td colspan="5">No vendors added yet. Use the form on the right or run scripts/ingest_authorized.py.</td></tr>';
+}
+
+async function loadExperts() {
+  const rows = await fetchJson('/api/experts');
+  document.getElementById('expertTable').innerHTML = rows.length
+    ? rows.map(e => `<tr><td><b>${e.full_name}</b><br/><small>${e.phone}</small></td><td><span class="badge ${e.service_scope}">${e.service_scope}</span></td><td>${e.category_name_en || e.pillar_name_en || 'All'}</td><td>${e.languages}</td><td>${(e.modes || []).join(', ')}</td></tr>`).join('')
+    : '<tr><td colspan="5">No experts registered yet.</td></tr>';
+}
+
+async function submitForm(ev, url, msgId, onSuccess) {
+  ev.preventDefault();
+  const fd = new FormData(ev.target);
+  const data = Object.fromEntries(fd.entries());
+  const msgEl = document.getElementById(msgId);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error || 'Failed');
+    msgEl.textContent = 'Saved successfully!';
+    ev.target.reset();
+    onSuccess();
+  } catch (err) {
+    msgEl.textContent = 'Error: ' + err.message;
+  }
+}
+
+(async function init() {
+  await loadOverview();
+  await loadPillars();
+  await loadCategories();
+  await loadRegions();
+  await loadVendors();
+  await loadExperts();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BazarChalo — 4-Role Portal, Orders & Messaging Control</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --sky: #0076d7; --sky-light: #e0f2fe; --sky-pale: #f0f9ff;
+      --navy: #0f172a; --slate: #334155; --muted: #64748b; --border: #e2e8f0;
+      --ok: #059669; --ok-bg: #ecfdf5; --warn: #b45309; --warn-bg: #fffbeb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif; background: var(--bg); color: var(--navy); line-height: 1.5; }
+    button, input, select, textarea { font: inherit; }
+    header {
+      background: #ffffff; border-bottom: 1px solid var(--border); padding: 12px 24px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .brand img { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--sky-light); object-fit: cover; }
+    .brand h1 { font-size: 19px; font-weight: 800; }
+    .brand h1 span { color: var(--sky); }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .lang-toggle { display: inline-flex; background: var(--sky-pale); border: 1px solid var(--sky-light); border-radius: 999px; padding: 3px; }
+    .lang-btn { border: 0; background: transparent; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .lang-btn.active { background: var(--sky); color: #fff; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 700;
+      border: 1px solid transparent; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: var(--sky); color: #fff; }
+    .btn-outline { background: #fff; color: var(--sky); border-color: #bae6fd; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-warn { background: #d97706; color: #fff; }
+    main { max-width: 1280px; margin: 24px auto; padding: 0 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 { font-size: 17px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--slate); margin-bottom: 3px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 8px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; background: #f8fafc;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    .demo-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .demo-btn { background: var(--sky-pale); color: var(--sky); border: 1px solid #bae6fd; padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-sky { background: var(--sky-pale); color: var(--sky); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { font-size: 11.5px; text-transform: uppercase; color: var(--muted); background: #f8fafc; }
+    .stat-tile { background: var(--sky-pale); border: 1px solid #bae6fd; border-radius: 12px; padding: 14px; }
+    .stat-tile strong { display: block; font-size: 24px; color: var(--sky); }
+    .stat-tile span { font-size: 12px; color: var(--slate); font-weight: 600; }
+    .msg { font-size: 13px; font-weight: 700; margin-top: 8px; }
+    @media (max-width: 900px) { .grid-2, .grid-4, .form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/" class="brand">
+      <img src="/assets/logo.jpg" alt="BazarChalo" />
+      <div>
+        <h1>Bazar<span>Chalo</span> <small id="lbl-portal-sub" style="font-size: 12px; font-weight: 600; color: var(--muted);"></small></h1>
+      </div>
+    </a>
+    <div class="header-right">
+      <div class="lang-toggle">
+        <button type="button" class="lang-btn active" id="btn-lang-en" onclick="setLang('en')">English</button>
+        <button type="button" class="lang-btn" id="btn-lang-hi" onclick="setLang('hi')">हिन्दी</button>
+      </div>
+      <a href="/" class="btn btn-outline" id="lbl-back-home"></a>
+      <a href="/admin" class="btn btn-outline" id="lbl-admin-link"></a>
+      <button type="button" class="btn btn-warn" id="btn-logout" style="display: none;" onclick="doLogout()"></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- AUTH SECTION -->
+    <div id="auth-section">
+      <div class="card">
+        <h2 id="lbl-demo-heading"></h2>
+        <div class="demo-row">
+          <button type="button" class="demo-btn" onclick="quickLogin('admin@bazarchalo.com', 'Admin@123')" id="d-admin"></button>
+          <button type="button" class="demo-btn" onclick="quickLogin('shopman@bazarchalo.com', 'Shopman@123')" id="d-shopman"></button>
+          <button type="button" class="demo-btn" onclick="quickLogin('vendor@bazarchalo.com', 'Vendor@123')" id="d-vendor"></button>
+          <button type="button" class="demo-btn" onclick="quickLogin('customer@bazarchalo.com', 'Customer@123')" id="d-cust"></button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <h3 style="margin-bottom: 10px; font-size: 16px;" id="lbl-login-h"></h3>
+            <form onsubmit="event.preventDefault(); submitLogin();">
+              <div class="form-grid">
+                <div class="form-group full">
+                  <label id="lbl-login-ident"></label>
+                  <input type="text" id="login-ident" required placeholder="email or username" />
+                </div>
+                <div class="form-group full">
+                  <label id="lbl-login-pw"></label>
+                  <input type="password" id="login-pw" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="margin-top: 12px;" id="btn-login-submit"></button>
+              <div id="login-msg" class="msg"></div>
+            </form>
+
+            <!-- Phone OTP Quick Verification Box -->
+            <div style="margin-top: 18px; padding: 14px; background: var(--sky-pale); border: 1px solid #bae6fd; border-radius: 12px;">
+              <strong style="font-size: 13.5px;" id="lbl-otp-title"></strong>
+              <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+                <input type="text" id="otp-phone" placeholder="9876543210" style="flex: 1; min-width: 150px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px;" />
+                <button type="button" class="btn btn-outline" onclick="sendOtp()" id="btn-send-otp"></button>
+              </div>
+              <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+                <input type="text" id="otp-code" placeholder="6-digit OTP" style="flex: 1; min-width: 150px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px;" />
+                <button type="button" class="btn btn-ok" onclick="verifyOtp()" id="btn-verify-otp"></button>
+              </div>
+              <div id="otp-msg" class="msg" style="font-size: 12.5px;"></div>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="margin-bottom: 10px; font-size: 16px;" id="lbl-reg-h"></h3>
+            <form onsubmit="event.preventDefault(); submitRegister();">
+              <div class="form-grid">
+                <div class="form-group"><label id="lbl-reg-name"></label><input type="text" id="reg-name" required /></div>
+                <div class="form-group"><label id="lbl-reg-username"></label><input type="text" id="reg-username" required placeholder="unique.handle" /></div>
+                <div class="form-group"><label id="lbl-reg-email"></label><input type="email" id="reg-email" required /></div>
+                <div class="form-group"><label id="lbl-reg-phone"></label><input type="text" id="reg-phone" required /></div>
+                <div class="form-group"><label id="lbl-reg-pw"></label><input type="password" id="reg-pw" required /></div>
+                <div class="form-group">
+                  <label id="lbl-reg-role"></label>
+                  <select id="reg-role">
+                    <option value="customer">Customer</option>
+                    <option value="vendor">Vendor</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="margin-top: 12px;" id="btn-reg-submit"></button>
+              <div id="reg-msg" class="msg"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD WORKSPACE -->
+    <div id="dashboard-section" style="display: none;">
+      <div class="card">
+        <h2>
+          <span id="user-banner-name"></span>
+          <span style="display: flex; gap: 8px; align-items: center;">
+            <span class="badge badge-sky" id="user-role-badge"></span>
+            <span class="badge" id="user-otp-badge"></span>
+          </span>
+        </h2>
+        <div id="user-meta-line" style="font-size: 13px; color: var(--muted);"></div>
+      </div>
+
+      <div id="role-content"></div>
+    </div>
+  </main>
+
+  <script>
+    const TXT = {
+      en: {
+        portalSub: "Role-Based Workspace & Verification Portal",
+        backHome: "← Public Marketplace",
+        adminLink: "Taxonomy Admin",
+        logout: "Sign Out",
+        demoHeading: "Instant Demo Sign-In (Test All 4 Roles)",
+        dAdmin: "Super Admin", dShopman: "Shop Manager", dVendor: "Vendor Storefront", dCust: "Customer",
+        loginH: "Sign In with Email or Username",
+        loginIdent: "Email or Unique Username",
+        loginPw: "Password",
+        loginSubmit: "Sign In",
+        regH: "Register New Account (Unique Username)",
+        regName: "Full Name", regUsername: "Unique Username", regEmail: "Email Address",
+        regPhone: "Mobile Number", regPw: "Password", regRole: "Account Type", regSubmit: "Create Account",
+        otpTitle: "Mobile OTP Verification (DLT SMS / WhatsApp Ready)",
+        sendOtp: "Send OTP", verifyOtp: "Verify OTP",
+        verified: "Phone OTP Verified", unverified: "Phone Pending OTP",
+        subPassH: "Active Membership Passes & Upgrade",
+        activateNormal: "Activate Normal Pass (₹999)",
+        activateInd: "Activate Industrial Pass (₹4,999)",
+        ordersH: "Vendor Storefront Orders & Shopman Payment Escrow",
+        approvePay: "Approve & Unlock Payment",
+        payNow: "Pay Online Now",
+        payLocked: "Locked (Awaiting Shopman Approval)",
+        paidDone: "Paid & Settled",
+        visitsH: "Assigned Tours & Shopman Visit Tracking",
+        billsH: "Official Bills & Receipts Vault",
+        uploadBill: "Upload Bill / Receipt",
+        msgGatewayH: "SMS OTP, WhatsApp Business & Email Gateway Settings",
+        saveSettings: "Save Gateway Credentials",
+        tplH: "Bilingual Message & WhatsApp Templates",
+        outboxH: "Live Dispatched & Queued Notification Outbox",
+      },
+      hi: {
+        portalSub: "भूमिका-आधारित कार्यक्षेत्र एवं सत्यापन पोर्टल",
+        backHome: "← पब्लिक बाज़ार",
+        adminLink: "श्रेणी एडमिन",
+        logout: "लॉगआउट",
+        demoHeading: "त्वरित डेमो लॉगिन (सभी 4 भूमिकाएँ जाँचें)",
+        dAdmin: "सुपर एडमिन", dShopman: "शॉप मैनेजर", dVendor: "वेंडर स्टोरफ्रंट", dCust: "ग्राहक",
+        loginH: "ईमेल या यूज़रनेम से लॉगिन करें",
+        loginIdent: "ईमेल या यूनिक यूज़रनेम",
+        loginPw: "पासवर्ड",
+        loginSubmit: "लॉगिन करें",
+        regH: "नया खाता बनाएँ (यूनिक यूज़रनेम सहित)",
+        regName: "पूरा नाम", regUsername: "यूनिक यूज़रनेम", regEmail: "ईमेल पता",
+        regPhone: "मोबाइल नंबर", regPw: "पासवर्ड", regRole: "खाते का प्रकार", regSubmit: "खाता बनाएँ",
+        otpTitle: "मोबाइल ओटीपी सत्यापन (SMS / WhatsApp API रेडी)",
+        sendOtp: "ओटीपी भेजें", verifyOtp: "ओटीपी सत्यापित करें",
+        verified: "फ़ोन ओटीपी सत्यापित", unverified: "फ़ोन सत्यापन लंबित",
+        subPassH: "सक्रिय सदस्यता पास व अपग्रेड",
+        activateNormal: "नॉर्मल पास सक्रिय करें (₹999)",
+        activateInd: "इंडस्ट्रियल पास सक्रिय करें (₹4,999)",
+        ordersH: "वेंडर स्टोरफ्रंट ऑर्डर एवं शॉपमैन पेमेंट लॉक",
+        approvePay: "जाँच कर भुगतान अनलॉक करें",
+        payNow: "अभी ऑनलाइन भुगतान करें",
+        payLocked: "लॉक (शॉपमैन स्वीकृति लंबित)",
+        paidDone: "भुगतान पूर्ण",
+        visitsH: "नियुक्त टूर एवं शॉपमैन विज़िट लॉग",
+        billsH: "आधिकारिक बिल एवं रसीद वॉल्ट",
+        uploadBill: "बिल रसीद अपलोड करें",
+        msgGatewayH: "SMS ओटीपी, WhatsApp बिज़नेस व ईमेल API सेटिंग्स",
+        saveSettings: "गेटवे सेटिंग्स सहेजें",
+        tplH: "द्विभाषी संदेश व व्हाट्सऐप टेम्पलेट्स",
+        outboxH: "संदेश आउटबॉक्स एवं डिलीवरी लॉग",
+      },
+    };
+
+    let lang = "en";
+    let dashData = null;
+
+    function setLang(l) {
+      lang = l;
+      applyLabels();
+      if (dashData) renderDashboard(dashData);
+    }
+
+    function applyLabels() {
+      const t = TXT[lang];
+      document.getElementById("btn-lang-en").classList.toggle("active", lang === "en");
+      document.getElementById("btn-lang-hi").classList.toggle("active", lang === "hi");
+      const ids = {
+        "lbl-portal-sub": t.portalSub, "lbl-back-home": t.backHome, "lbl-admin-link": t.adminLink,
+        "btn-logout": t.logout, "lbl-demo-heading": t.demoHeading,
+        "d-admin": t.dAdmin, "d-shopman": t.dShopman, "d-vendor": t.dVendor, "d-cust": t.dCust,
+        "lbl-login-h": t.loginH, "lbl-login-ident": t.loginIdent, "lbl-login-pw": t.loginPw, "btn-login-submit": t.loginSubmit,
+        "lbl-reg-h": t.regH, "lbl-reg-name": t.regName, "lbl-reg-username": t.regUsername,
+        "lbl-reg-email": t.regEmail, "lbl-reg-phone": t.regPhone, "lbl-reg-pw": t.regPw, "lbl-reg-role": t.regRole, "btn-reg-submit": t.regSubmit,
+        "lbl-otp-title": t.otpTitle, "btn-send-otp": t.sendOtp, "btn-verify-otp": t.verifyOtp,
+      };
+      for (const [k, v] of Object.entries(ids)) {
+        const el = document.getElementById(k);
+        if (el) el.textContent = v;
+      }
+    }
+
+    async function sendOtp() {
+      const phone = document.getElementById("otp-phone").value.trim();
+      const msg = document.getElementById("otp-msg");
+      const r = await fetch("/api/auth/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, lang }),
+      });
+      const d = await r.json();
+      if (r.ok) {
+        msg.style.color = "var(--ok)";
+        msg.textContent = d.preview_otp
+          ? (lang === "hi" ? `सैंडबॉक्स ओटीपी: ${d.preview_otp} (लाइव SMS के लिए एडमिन में API की जोड़ें)` : `Sandbox Preview OTP: ${d.preview_otp} (Connect SMS Gateway API in Admin for live carrier SMS)`)
+          : `OTP dispatched via ${d.provider}`;
+      } else {
+        msg.style.color = "#b91c1c";
+        msg.textContent = d.error || "Failed";
+      }
+    }
+
+    async function verifyOtp() {
+      const phone = document.getElementById("otp-phone").value.trim();
+      const code = document.getElementById("otp-code").value.trim();
+      const msg = document.getElementById("otp-msg");
+      const r = await fetch("/api/auth/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, code }),
+      });
+      const d = await r.json();
+      if (r.ok) {
+        msg.style.color = "var(--ok)";
+        msg.textContent = TXT[lang].verified;
+        loadMe();
+      } else {
+        msg.style.color = "#b91c1c";
+        msg.textContent = d.error || "Invalid OTP";
+      }
+    }
+
+    async function quickLogin(email, password) {
+      document.getElementById("login-ident").value = email;
+      document.getElementById("login-pw").value = password;
+      await submitLogin();
+    }
+
+    async function submitLogin() {
+      const email = document.getElementById("login-ident").value.trim();
+      const password = document.getElementById("login-pw").value;
+      const r = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const d = await r.json();
+      const msg = document.getElementById("login-msg");
+      if (r.ok) {
+        msg.textContent = "";
+        await loadMe();
+      } else {
+        msg.style.color = "#b91c1c";
+        msg.textContent = d.error || "Login error";
+      }
+    }
+
+    async function submitRegister() {
+      const payload = {
+        full_name: document.getElementById("reg-name").value.trim(),
+        username: document.getElementById("reg-username").value.trim(),
+        email: document.getElementById("reg-email").value.trim(),
+        phone: document.getElementById("reg-phone").value.trim(),
+        password: document.getElementById("reg-pw").value,
+        role: document.getElementById("reg-role").value,
+      };
+      const r = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const d = await r.json();
+      const msg = document.getElementById("reg-msg");
+      if (r.ok) {
+        msg.textContent = "";
+        await loadMe();
+      } else {
+        msg.style.color = "#b91c1c";
+        msg.textContent = d.error || "Error";
+      }
+    }
+
+    async function doLogout() {
+      await fetch("/api/auth/logout", { method: "POST" });
+      dashData = null;
+      document.getElementById("auth-section").style.display = "block";
+      document.getElementById("dashboard-section").style.display = "none";
+      document.getElementById("btn-logout").style.display = "none";
+    }
+
+    async function loadMe() {
+      const res = await fetch("/api/dashboard");
+      if (!res.ok) {
+        document.getElementById("auth-section").style.display = "block";
+        document.getElementById("dashboard-section").style.display = "none";
+        document.getElementById("btn-logout").style.display = "none";
+        return;
+      }
+      dashData = await res.json();
+      document.getElementById("auth-section").style.display = "none";
+      document.getElementById("dashboard-section").style.display = "block";
+      document.getElementById("btn-logout").style.display = "inline-flex";
+      renderDashboard(dashData);
+    }
+
+    function ordersTableHtml(orders, role) {
+      const t = TXT[lang];
+      if (!orders || !orders.length) return `<p style="font-size:13px;color:var(--muted);">No storefront orders yet.</p>`;
+      return `<table>
+        <thead><tr><th>ID</th><th>Vendor</th><th>Customer</th><th>Net ₹</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          ${orders.map((o) => {
+            let badge = `<span class="badge badge-warn">${t.payLocked}</span>`;
+            let action = "-";
+            if (o.payment_gate === "shopman_approved") badge = `<span class="badge badge-sky">Approved by Shopman</span>`;
+            if (o.payment_gate === "paid") badge = `<span class="badge badge-ok">${t.paidDone}</span>`;
+            if ((role === "shop_manager" || role === "super_admin") && o.payment_gate === "pending_shopman_approval") {
+              action = `<button type="button" class="btn btn-ok" onclick="approveOrderPayment(${o.id})">${t.approvePay}</button>`;
+            } else if (role === "customer" && o.payment_gate === "shopman_approved") {
+              action = `<button type="button" class="btn btn-primary" onclick="payOrder(${o.id})">${t.payNow}</button>`;
+            }
+            return `<tr><td>#${o.id}</td><td>${o.vendor_name}</td><td>${o.customer_name}</td><td>₹${o.total_net_inr}</td><td>${badge}</td><td>${action}</td></tr>`;
+          }).join("")}
+        </tbody>
+      </table>`;
+    }
+
+    function billsTableHtml(bills) {
+      if (!bills || !bills.length) return `<p style="font-size:13px;color:var(--muted);">No uploaded bills yet.</p>`;
+      return `<table>
+        <thead><tr><th>Bill #</th><th>File</th><th>Amount ₹</th><th>Uploaded By</th><th>Download</th></tr></thead>
+        <tbody>${bills.map((b) => `<tr><td>${b.bill_number || "-"}</td><td>${b.original_filename}</td><td>₹${b.amount_inr || 0}</td><td>${b.uploaded_by_name}</td><td><a class="btn btn-outline" href="/api/bills/${b.id}/download">Download</a></td></tr>`).join("")}</tbody>
+      </table>`;
+    }
+
+    function renderDashboard(data) {
+      const t = TXT[lang];
+      const u = data.user;
+      document.getElementById("user-banner-name").textContent = `${u.full_name} (@${u.username || "user"})`;
+      document.getElementById("user-role-badge").textContent = u.role.toUpperCase();
+      const otpBadge = document.getElementById("user-otp-badge");
+      otpBadge.className = "badge " + (u.phone_verified ? "badge-ok" : "badge-warn");
+      otpBadge.textContent = u.phone_verified ? t.verified : t.unverified;
+      document.getElementById("user-meta-line").textContent = `${u.email} • ${u.phone || "-"}`;
+
+      const root = document.getElementById("role-content");
+
+      if (data.role === "customer") {
+        const subs = (data.subscriptions || []).map((s) => `${s.plan_code.toUpperCase()} (${s.expires_at})`).join(", ") || "Free Preview Only";
+        root.innerHTML = `
+          <div class="card">
+            <h2>${t.subPassH}</h2>
+            <p style="margin-bottom:10px;font-size:13.5px;">Active: <strong>${subs}</strong></p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" onclick="buyPass('normal', 999)">${t.activateNormal}</button>
+              <button type="button" class="btn btn-ok" onclick="buyPass('industrial', 4999)">${t.activateInd}</button>
+            </div>
+          </div>
+          <div class="card"><h2>${t.ordersH}</h2>${ordersTableHtml(data.orders, "customer")}</div>
+          <div class="card"><h2>${t.billsH}</h2>${billsTableHtml(data.bills)}</div>
+        `;
+      } else if (data.role === "shop_manager") {
+        root.innerHTML = `
+          <div class="card"><h2>${t.ordersH}</h2>${ordersTableHtml(data.orders, "shop_manager")}</div>
+          <div class="card"><h2>${t.visitsH}</h2>
+            <table><thead><tr><th>Req #</th><th>Customer</th><th>Pickup → Drop</th><th>Vehicle</th><th>Status</th></tr></thead>
+            <tbody>${(data.assigned_requests || []).map((r) => `<tr><td>#${r.id}</td><td>${r.customer_name} (${r.customer_phone})</td><td>${r.pickup_location || "-"} → ${r.drop_location || "-"}</td><td>${r.vehicle_required}</td><td>${r.status}</td></tr>`).join("")}</tbody></table>
+          </div>
+          <div class="card"><h2>${t.billsH}</h2>${billsTableHtml(data.bills)}</div>
+        `;
+      } else if (data.role === "vendor") {
+        root.innerHTML = `
+          <div class="card">
+            <h2>${data.vendor_profile ? data.vendor_profile.name : "Vendor Storefront"} — SKUs</h2>
+            <form onsubmit="event.preventDefault(); addVendorSku();" style="margin-bottom:14px;">
+              <div class="form-grid">
+                <div class="form-group"><label>Product Title</label><input id="vp-title" required /></div>
+                <div class="form-group"><label>MRP (INR)</label><input id="vp-mrp" type="number" required /></div>
+                <div class="form-group"><label>Offer Sale Price (INR)</label><input id="vp-sale" type="number" /></div>
+                <div class="form-group"><label>Offer Badge</label><input id="vp-badge" placeholder="15% OFF" /></div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="margin-top:10px;">Add Storefront SKU</button>
+            </form>
+            <table><thead><tr><th>SKU</th><th>Title</th><th>MRP</th><th>Sale</th></tr></thead>
+            <tbody>${(data.products || []).map((p) => `<tr><td>${p.sku}</td><td>${p.title}</td><td>₹${p.price_inr}</td><td>₹${p.sale_price_inr || p.price_inr}</td></tr>`).join("")}</tbody></table>
+          </div>
+          <div class="card"><h2>${t.ordersH}</h2>${ordersTableHtml(data.orders, "vendor")}</div>
+        `;
+      } else {
+        const ms = (data.messaging && data.messaging.settings) || {};
+        const tpls = (data.messaging && data.messaging.templates) || [];
+        const outbox = (data.messaging && data.messaging.outbox) || [];
+        const ov = data.overview || {};
+        root.innerHTML = `
+          <div class="grid-4" style="margin-bottom:16px;">
+            <div class="stat-tile"><strong>${ov.categories || 0}</strong><span>Categories</span></div>
+            <div class="stat-tile"><strong>${ov.regions || 0}</strong><span>Global Hubs</span></div>
+            <div class="stat-tile"><strong>${ov.vendors || 0}</strong><span>Verified Vendors</span></div>
+            <div class="stat-tile"><strong>${(data.orders || []).length}</strong><span>Storefront Orders</span></div>
+          </div>
+
+          <div class="card">
+            <h2>${t.msgGatewayH}</h2>
+            <form onsubmit="event.preventDefault(); saveMessagingSettings();">
+              <div class="form-grid">
+                <div class="form-group"><label>SMS Provider (India DLT)</label><select id="ms-sms-prov"><option value="none" ${ms.sms_provider==="none"?"selected":""}>None (Sandbox OTP Preview)</option><option value="msg91" ${ms.sms_provider==="msg91"?"selected":""}>MSG91</option><option value="fast2sms" ${ms.sms_provider==="fast2sms"?"selected":""}>Fast2SMS</option><option value="twilio" ${ms.sms_provider==="twilio"?"selected":""}>Twilio</option></select></div>
+                <div class="form-group"><label>SMS API Key</label><input id="ms-sms-key" value="${ms.sms_api_key || ""}" placeholder="Enter live API key" /></div>
+                <div class="form-group"><label>WhatsApp Business API</label><select id="ms-wa-prov"><option value="none" ${ms.whatsapp_provider==="none"?"selected":""}>Not Configured</option><option value="meta_cloud" ${ms.whatsapp_provider==="meta_cloud"?"selected":""}>Meta WhatsApp Cloud API</option><option value="interakt" ${ms.whatsapp_provider==="interakt"?"selected":""}>Interakt</option><option value="gupshup" ${ms.whatsapp_provider==="gupshup"?"selected":""}>Gupshup</option></select></div>
+                <div class="form-group"><label>WhatsApp Token</label><input id="ms-wa-tok" value="${ms.whatsapp_api_token || ""}" /></div>
+                <div class="form-group"><label>Transactional Email Provider</label><select id="ms-em-prov"><option value="none" ${ms.email_provider==="none"?"selected":""}>Not Configured</option><option value="resend" ${ms.email_provider==="resend"?"selected":""}>Resend</option><option value="ses" ${ms.email_provider==="ses"?"selected":""}>AWS SES</option><option value="smtp" ${ms.email_provider==="smtp"?"selected":""}>Custom SMTP</option></select></div>
+                <div class="form-group"><label>From Email</label><input id="ms-em-from" value="${ms.from_email || "concierge@bazarchalo.com"}" /></div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="margin-top:10px;">${t.saveSettings}</button>
+              <span id="ms-msg" class="msg" style="margin-left:10px;"></span>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>${t.tplH}</h2>
+            <table><thead><tr><th>Key</th><th>Channel</th><th>English Template</th><th>Hindi Template</th></tr></thead>
+            <tbody>${tpls.map((x) => `<tr><td><code>${x.template_key}</code></td><td>${x.channel}</td><td>${x.body_en}</td><td>${x.body_hi}</td></tr>`).join("")}</tbody></table>
+          </div>
+
+          <div class="card"><h2>${t.ordersH}</h2>${ordersTableHtml(data.orders, "super_admin")}</div>
+          <div class="card"><h2>${t.outboxH}</h2>
+            <table><thead><tr><th>Template</th><th>Channel</th><th>Recipient</th><th>Status</th><th>Rendered Body</th></tr></thead>
+            <tbody>${outbox.map((o) => `<tr><td>${o.template_key}</td><td>${o.channel}</td><td>${o.recipient}</td><td>${o.delivery_status}</td><td>${o.rendered_body}</td></tr>`).join("")}</tbody></table>
+          </div>
+        `;
+      }
+    }
+
+    async function buyPass(planCode, amount) {
+      await fetch("/api/subscriptions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan_code: planCode, amount_paid_inr: amount }),
+      });
+      await loadMe();
+    }
+
+    async function approveOrderPayment(orderId) {
+      await fetch("/api/orders/approve-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order_id: orderId, notes: "Inspected & verified by Shopman" }),
+      });
+      await loadMe();
+    }
+
+    async function payOrder(orderId) {
+      await fetch("/api/orders/pay", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order_id: orderId }),
+      });
+      await loadMe();
+    }
+
+    async function addVendorSku() {
+      await fetch("/api/vendor/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: document.getElementById("vp-title").value.trim(),
+          price_inr: Number(document.getElementById("vp-mrp").value || 0),
+          sale_price_inr: Number(document.getElementById("vp-sale").value || document.getElementById("vp-mrp").value || 0),
+          offer_badge: document.getElementById("vp-badge").value.trim(),
+        }),
+      });
+      await loadMe();
+    }
+
+    async function saveMessagingSettings() {
+      const r = await fetch("/api/admin/messaging/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sms_provider: document.getElementById("ms-sms-prov").value,
+          sms_api_key: document.getElementById("ms-sms-key").value,
+          whatsapp_provider: document.getElementById("ms-wa-prov").value,
+          whatsapp_api_token: document.getElementById("ms-wa-tok").value,
+          email_provider: document.getElementById("ms-em-prov").value,
+          from_email: document.getElementById("ms-em-from").value,
+        }),
+      });
+      if (r.ok) {
+        document.getElementById("ms-msg").style.color = "var(--ok)";
+        document.getElementById("ms-msg").textContent = "Saved!";
+      }
+    }
+
+    applyLabels();
+    loadMe();
+  </script>
+</body>
+</html>
