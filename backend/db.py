@@ -88,8 +88,9 @@ def init_schema(conn: sqlite3.Connection) -> None:
     _ensure_request_columns(conn)
     v2_services.ensure_v2_schema_and_seeds(conn)
     # V3: Occasions, Checklists, Activity
-    from backend import v3_features
+    from backend import v3_features, v4_hierarchy
     v3_features.ensure_v3_schema(conn)
+    v4_hierarchy.ensure_v4_schema_and_seed(conn)
     conn.commit()
 
 

@@ -1084,6 +1084,7 @@
           <button type="button" class="tab-btn" id="btn-tab-pur" onclick="switchOccTab('purposes')"></button>
         </div>
       </div>
+      <div class="tab-row" id="segment-tabs" style="margin-top:12px;margin-bottom:4px;"></div>
       <div class="occ-grid" id="occ-grid"></div>
     </section>
 
@@ -2204,14 +2205,38 @@
       }
     });
 
+    let v3SegSlug = "";
+    let v3Segments = [];
+
     async function loadOccasionsAndPurposes() {
-      const [occ, pur] = await Promise.all([
+      const [segs, occ, pur] = await Promise.all([
+        fetch(`/api/v4/segments?lang=${currentLang}`).then((r) => r.json()),
         fetch(`/api/occasions?lang=${currentLang}`).then((r) => r.json()),
         fetch(`/api/purposes?lang=${currentLang}`).then((r) => r.json()),
       ]);
+      v3Segments = Array.isArray(segs) ? segs : [];
       v3Occasions = Array.isArray(occ) ? occ : [];
       v3Purposes = Array.isArray(pur) ? pur : [];
+      renderSegmentTabs();
       renderOccGrid();
+    }
+
+    function selectSegmentTab(slug) {
+      v3SegSlug = slug;
+      if (slug === "b2b_setups") v3OccTab = "purposes";
+      else if (slug) v3OccTab = "occasions";
+      document.getElementById("btn-tab-occ").classList.toggle("active", v3OccTab === "occasions");
+      document.getElementById("btn-tab-pur").classList.toggle("active", v3OccTab === "purposes");
+      renderSegmentTabs();
+      renderOccGrid();
+    }
+
+    function renderSegmentTabs() {
+      const el = document.getElementById("segment-tabs");
+      if (!el) return;
+      const allLbl = currentLang === "hi" ? "सभी सेगमेंट" : "All Segments";
+      el.innerHTML = `<button type="button" class="tab-btn ${v3SegSlug===""?"active":""}" onclick="selectSegmentTab('')">${allLbl}</button>` +
+        v3Segments.map((s) => `<button type="button" class="tab-btn ${v3SegSlug===s.slug?"active":""}" onclick="selectSegmentTab('${escapeHtml(s.slug)}')">${s.icon} ${escapeHtml(s.name)} (${s.event_count})</button>`).join("");
     }
 
     function switchOccTab(tab) {
@@ -2222,7 +2247,8 @@
     }
 
     function renderOccGrid() {
-      const list = v3OccTab === "occasions" ? v3Occasions : v3Purposes;
+      let list = v3OccTab === "occasions" ? v3Occasions : v3Purposes;
+      if (v3SegSlug) list = list.filter((x) => !x.segment || x.segment === v3SegSlug);
       const type = v3OccTab === "occasions" ? "occasion" : "purpose";
       const grid = document.getElementById("occ-grid");
       if (!grid) return;
@@ -2286,15 +2312,37 @@
         box.innerHTML = activeChecklist.categories.map((cat) => {
           const isOpen = activeChecklist.openCats.has(cat.cat_slug);
           const selInCat = cat.items.filter((it) => activeChecklist.checked.has(it.name)).length;
-          const itemsHtml = isOpen ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;padding:12px;background:#fff;border-top:1px solid var(--border);">
-            ${cat.items.map((it) => {
-              const isChk = activeChecklist.checked.has(it.name);
-              return `<label class="cl-item-row ${isChk ? "checked" : ""}" style="margin:0;">
-                <input type="checkbox" ${isChk ? "checked" : ""} onchange="toggleVariantItem('${escapeHtml(it.name)}', this.checked)" />
-                <span>${escapeHtml(it.name)}</span>
-              </label>`;
-            }).join("")}
-          </div>` : "";
+          let itemsHtml = "";
+          if (isOpen) {
+            if (cat.subcategories && cat.subcategories.length > 1) {
+              itemsHtml = `<div style="padding:12px;background:#fff;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:12px;">
+                ${cat.subcategories.filter((sc) => sc.items && sc.items.length).map((sc) => `
+                  <div>
+                    <div style="font-size:12.5px;font-weight:800;color:var(--sky-dark);margin-bottom:6px;">▸ ${escapeHtml(sc.sub_name)} (${sc.items.length})</div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;">
+                      ${sc.items.map((it) => {
+                        const isChk = activeChecklist.checked.has(it.name);
+                        return `<label class="cl-item-row ${isChk ? "checked" : ""}" style="margin:0;">
+                          <input type="checkbox" ${isChk ? "checked" : ""} onchange="toggleVariantItem('${escapeHtml(it.name)}', this.checked)" />
+                          <span>${escapeHtml(it.name)}</span>
+                        </label>`;
+                      }).join("")}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>`;
+            } else {
+              itemsHtml = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;padding:12px;background:#fff;border-top:1px solid var(--border);">
+                ${cat.items.map((it) => {
+                  const isChk = activeChecklist.checked.has(it.name);
+                  return `<label class="cl-item-row ${isChk ? "checked" : ""}" style="margin:0;">
+                    <input type="checkbox" ${isChk ? "checked" : ""} onchange="toggleVariantItem('${escapeHtml(it.name)}', this.checked)" />
+                    <span>${escapeHtml(it.name)}</span>
+                  </label>`;
+                }).join("")}
+              </div>`;
+            }
+          }
           return `
             <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#f8fafc;">
               <button type="button" onclick="toggleCatAccordion('${escapeHtml(cat.cat_slug)}')" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:${isOpen ? "#e0f2fe" : "#f8fafc"};border:none;cursor:pointer;font-weight:800;font-size:14px;color:var(--navy);text-align:left;">

@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from backend import db, v2_services, v3_features
+from backend import db, v2_services, v3_features, v4_hierarchy
 
 ADMIN_HTML_PATH = Path(__file__).resolve().parent / "admin.html"
 PUBLIC_HTML_PATH = Path(__file__).resolve().parent / "public.html"
@@ -227,17 +227,37 @@ def dispatch_get(
                 return _json_resp(HTTPStatus.OK, db.list_requests(conn, manager_user_id=viewer["id"]))
             return _json_resp(HTTPStatus.OK, db.list_requests(conn))
 
-        # ── V3: Occasions, Purposes, Smart Search, Checklists, Activity ──
+        # ── V3/V4: Segments, Occasions, Purposes, Smart Search, Checklists, Activity ──
+        if path == "/api/v4/stats":
+            v4_hierarchy.ensure_v4_schema_and_seed(conn)
+            return _json_resp(HTTPStatus.OK, v4_hierarchy.get_hierarchy_stats(conn))
+        if path == "/api/v4/segments":
+            v4_hierarchy.ensure_v4_schema_and_seed(conn)
+            return _json_resp(HTTPStatus.OK, v4_hierarchy.list_segments(conn, lang=qs.get("lang", "en")))
+        if path == "/api/v4/events":
+            v4_hierarchy.ensure_v4_schema_and_seed(conn)
+            return _json_resp(HTTPStatus.OK, v4_hierarchy.list_events(conn, segment_slug=qs.get("segment", ""), lang=qs.get("lang", "en")))
+        if path == "/api/v4/tree":
+            v4_hierarchy.ensure_v4_schema_and_seed(conn)
+            data = v4_hierarchy.get_event_tree(conn, qs.get("event", ""), lang=qs.get("lang", "en"))
+            if not data:
+                return _json_resp(HTTPStatus.NOT_FOUND, {"error": "Event not found"})
+            return _json_resp(HTTPStatus.OK, data)
         if path == "/api/occasions":
             lang = qs.get("lang", "en")
-            return _json_resp(HTTPStatus.OK, v3_features.list_occasions(lang))
+            v4_hierarchy.ensure_v4_schema_and_seed(conn)
+            evs = [e for e in v4_hierarchy.list_events(conn, lang=lang) if e["type"] == "occasion"]
+            return _json_resp(HTTPStatus.OK, evs)
         if path == "/api/purposes":
             lang = qs.get("lang", "en")
-            return _json_resp(HTTPStatus.OK, v3_features.list_purposes(lang))
+            v4_hierarchy.ensure_v4_schema_and_seed(conn)
+            evs = [e for e in v4_hierarchy.list_events(conn, lang=lang) if e["type"] == "purpose"]
+            return _json_resp(HTTPStatus.OK, evs)
         if path == "/api/occasion-items":
             slug = qs.get("slug", "")
             lang = qs.get("lang", "en")
-            data = v3_features.get_occasion_items(slug, lang)
+            v4_hierarchy.ensure_v4_schema_and_seed(conn)
+            data = v4_hierarchy.get_event_tree(conn, slug, lang) or v3_features.get_occasion_items(slug, lang)
             if not data:
                 return _json_resp(HTTPStatus.NOT_FOUND, {"error": "Not found"})
             return _json_resp(HTTPStatus.OK, data)
@@ -245,7 +265,8 @@ def dispatch_get(
             q = qs.get("q", "")
             lang = qs.get("lang", "en")
             limit = int(qs.get("limit", "15"))
-            results = v3_features.search_autocomplete(q, lang, limit)
+            v4_hierarchy.ensure_v4_schema_and_seed(conn)
+            results = v4_hierarchy.sql_autocomplete(conn, q, lang, limit)
             if viewer and q:
                 v3_features.log_search(conn, viewer["id"], q, lang, len(results))
             return _json_resp(HTTPStatus.OK, {"query": q, "results": results})
