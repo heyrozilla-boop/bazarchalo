@@ -143,26 +143,18 @@ def list_purposes(lang: str = "en"):
 
 def get_occasion_items(slug: str, lang: str = "en"):
     name_key = "name_hi" if lang == "hi" else "name_en"
-    for occ in occasions_data.OCCASIONS:
-        if occ["slug"] == slug:
-            return {
-                "slug": occ["slug"],
-                "name": occ[name_key],
-                "icon": occ["icon"],
-                "filters": occ.get("filters", {}),
-                "items": [{"name": it[name_key], "category": it["category"], "variants": it.get("variants", [])} for it in occ["items"]],
-            }
-    for pur in occasions_data.PURPOSES:
-        if pur["slug"] == slug:
+    cat_key = "cat_hi" if lang == "hi" else "cat_en"
+    idx = 1 if lang == "hi" else 0
+    for entry in (*occasions_data.OCCASIONS, *occasions_data.PURPOSES):
+        if entry["slug"] == slug:
             res = {
-                "slug": pur["slug"],
-                "name": pur[name_key],
-                "icon": pur["icon"],
-                "items": [{"name": it[name_key], "category": it["category"], "variants": it.get("variants", [])} for it in pur["items"]],
+                "slug": entry["slug"],
+                "name": entry[name_key],
+                "icon": entry["icon"],
+                "filters": entry.get("filters", {}),
+                "items": [{"name": it[name_key], "category": it["category"], "variants": it.get("variants", [])} for it in entry["items"]],
             }
-            if "categories" in pur:
-                cat_key = "cat_hi" if lang == "hi" else "cat_en"
-                idx = 1 if lang == "hi" else 0
+            if "categories" in entry:
                 res["categories"] = [
                     {
                         "cat_slug": c["cat_slug"],
@@ -170,7 +162,7 @@ def get_occasion_items(slug: str, lang: str = "en"):
                         "icon": c["icon"],
                         "items": [{"name": pair[idx], "category": c["cat_slug"]} for pair in c["items"]],
                     }
-                    for c in pur["categories"]
+                    for c in entry["categories"]
                 ]
             return res
     return None

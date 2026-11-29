@@ -703,3 +703,71 @@ for pur in PURPOSES:
         break
 
 SEARCH_INDEX = build_search_index()
+
+# Wire MEGA_OCCASION_CATS and MEGA_PURPOSE_CATS + auto-group remaining slugs
+from backend import mega_categories
+
+CAT_LABELS = {
+    "clothing": ("Outfits & Apparel", "परिधान व कपड़े", "👗"),
+    "bridal_outfit": ("Bridal Wear", "दुल्हन परिधान", "👰"),
+    "groom_outfit": ("Groom Wear", "दूल्हा पोशाक", "🤵"),
+    "family_outfit": ("Family Outfits", "परिवार के कपड़े", "👨‍👩‍👧‍👦"),
+    "jewellery": ("Jewellery & Ornaments", "आभूषण व गहने", "💍"),
+    "decoration": ("Decoration & Lighting", "सजावट व लाइटिंग", "✨"),
+    "food": ("Food, Cake & Sweets", "भोजन, केक व मिठाई", "🎂"),
+    "catering": ("Catering & Buffets", "कैटरिंग व बुफ़े", "🍛"),
+    "crockery": ("Crockery, Plates & Spoons", "क्रॉकरी, प्लेट व चम्मच", "🍽️"),
+    "gifting": ("Gifts, Hampers & Shagun", "गिफ्ट, हैम्पर व शगुन", "🎁"),
+    "puja": ("Puja, Hawan & Rituals", "पूजा, हवन व सामग्री", "🙏"),
+    "venue": ("Venue & Hall", "वेन्यू व हॉल", "🏛️"),
+    "services": ("Services & Staff", "सेवाएँ व स्टाफ़", "📸"),
+    "entertainment": ("Music, Games & DJ", "संगीत, गेम्स व DJ", "🎶"),
+    "stationery": ("Cards & Stationery", "निमंत्रण कार्ड व स्टेशनरी", "✉️"),
+    "transport": ("Transport & Vehicles", "वाहन व ट्रांसपोर्ट", "🚗"),
+    "furniture": ("Furniture & Fixtures", "फ़र्नीचर व काउंटर", "🪑"),
+    "electronics": ("POS, CCTV & Electronics", "POS, CCTV व इलेक्ट्रॉनिक्स", "🖥️"),
+    "appliances": ("Appliances & Cooling", "उपकरण व कूलिंग", "❄️"),
+    "packaging": ("Packaging & Carry Bags", "पैकेजिंग व कैरी बैग", "📦"),
+    "lighting": ("Lighting & Signboards", "लाइटिंग व साइनबोर्ड", "💡"),
+    "equipment": ("Equipment & Tools", "मशीनरी व उपकरण", "⚙️"),
+    "security": ("Security & Safes", "सुरक्षा व लॉकर", "🔒"),
+    "safety": ("Safety & Fire Equipment", "सुरक्षा व अग्निशामक", "🧯"),
+    "certification": ("Licenses & Certifications", "लाइसेंस व प्रमाणन", "📜"),
+    "logistics": ("Logistics & Freight", "लॉजिस्टिक्स व ट्रांसपोर्ट", "🚢"),
+    "documentation": ("Export & Trade Docs", "दस्तावेज़ व कस्टम", "📑"),
+    "linen": ("Linen & Towels", "लिनन व तौलिए", "🧺"),
+    "accessories": ("Accessories & Misc", "अन्य सहायक सामग्री", "👜"),
+}
+
+def _apply_mega_and_group(collection, mega_map):
+    for entry in collection:
+        slug = entry["slug"]
+        if slug in mega_map:
+            cats = mega_map[slug]
+            entry["categories"] = cats
+            flat = []
+            for c in cats:
+                for en, hi in c["items"]:
+                    flat.append({"name_en": en, "name_hi": hi, "category": c["cat_slug"]})
+            entry["items"] = flat
+        elif "categories" not in entry:
+            grouped = {}
+            for it in entry["items"]:
+                ck = it.get("category", "general")
+                grouped.setdefault(ck, []).append((it["name_en"], it["name_hi"]))
+            cats = []
+            for idx, (ck, pairs) in enumerate(grouped.items(), 1):
+                en_lbl, hi_lbl, icon = CAT_LABELS.get(ck, (ck.replace("_", " ").title(), ck, "📁"))
+                cats.append({
+                    "cat_slug": ck,
+                    "cat_en": f"{idx}. {en_lbl}",
+                    "cat_hi": f"{idx}. {hi_lbl}",
+                    "icon": icon,
+                    "items": pairs,
+                })
+            entry["categories"] = cats
+
+_apply_mega_and_group(OCCASIONS, mega_categories.MEGA_OCCASION_CATS)
+_apply_mega_and_group(PURPOSES, mega_categories.MEGA_PURPOSE_CATS)
+
+SEARCH_INDEX = build_search_index()
