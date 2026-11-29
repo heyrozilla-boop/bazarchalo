@@ -72,8 +72,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding: 10px 20px;
+      gap: 20px;
+      padding: 16px 20px;
       max-width: 1280px;
       margin: 0 auto;
     }
@@ -865,10 +865,11 @@
 
       <nav class="nav-links" aria-label="Primary Navigation">
         <a href="#categories-section" id="nav-categories"></a>
-        <a href="#markets-section" id="nav-markets"></a>
+        <a href="#occasions-section" id="nav-occasions"></a>
         <a href="#vendors-section" id="nav-storefronts"></a>
-        <a href="#tour-section" id="nav-tour"></a>
-        <a href="#plans-section" id="nav-plans"></a>
+        <a href="/about" id="nav-about"></a>
+        <a href="/blog" id="nav-blog"></a>
+        <a href="/reviews" id="nav-reviews"></a>
       </nav>
 
       <div class="header-actions">
@@ -918,6 +919,15 @@
   </section>
 
   <main class="container">
+    <div style="padding:18px 0 4px;font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap;" aria-label="Breadcrumb">
+      <a href="/" style="color:var(--sky-primary);font-weight:700;" id="bc-home">Home</a> ›
+      <span id="bc-current">Directory, Checklists &amp; Verified Storefronts</span>
+      <span style="margin-left:auto;display:flex;gap:12px;">
+        <a href="/about" style="color:var(--sky-primary);font-weight:600;">About</a>
+        <a href="/blog" style="color:var(--sky-primary);font-weight:600;">Blog</a>
+        <a href="/reviews" style="color:var(--sky-primary);font-weight:600;">Reviews</a>
+      </span>
+    </div>
     <!-- Auto-Playing Interactive Hero Image Slider -->
     <section class="hero-section">
       <div class="slider-wrap" id="hero-slider">
@@ -1104,6 +1114,7 @@
         <div id="vendor-filter-status" class="pill-badge"></div>
       </div>
       <div class="vendor-grid" id="vendor-grid"></div>
+      <div id="vendor-pagination" style="display:flex;justify-content:center;align-items:center;gap:8px;margin-top:24px;flex-wrap:wrap;"></div>
     </section>
 
     <!-- Family Tour, Unlisted Market Coverage & Vehicle Cost Estimator -->
@@ -1326,10 +1337,13 @@
         utilAdmin: "Admin Console",
         tagline: "From Needle to Ship — Your Complete Shopping Concierge",
         navCategories: "Categories",
-        navMarkets: "Markets",
+        navOccasions: "Checklists",
         navStorefronts: "Storefronts",
-        navTour: "Family Tour",
-        navPlans: "Plans",
+        navAbout: "About",
+        navBlog: "Blog",
+        navReviews: "Reviews",
+        bcHome: "Home",
+        bcCurrent: "Directory, Checklists & Verified Storefronts",
         loginPortal: "Login / Dashboard",
         bookHeader: "Hire Shopman",
         searchTitle: "Search Verified Markets, Virtual Storefronts & Industrial Suppliers",
@@ -1481,10 +1495,13 @@
         utilAdmin: "एडमिन कंसोल",
         tagline: "सुई से जहाज तक — आपका संपूर्ण ख़रीदारी साथी",
         navCategories: "श्रेणियाँ",
-        navMarkets: "बाज़ार हब",
+        navOccasions: "चेकलिस्ट",
         navStorefronts: "स्टोरफ्रंट",
-        navTour: "फ़ैमिली टूर",
-        navPlans: "प्लान",
+        navAbout: "हमारे बारे में",
+        navBlog: "ब्लॉग",
+        navReviews: "समीक्षाएँ",
+        bcHome: "होम",
+        bcCurrent: "डायरेक्टरी, चेकलिस्ट व सत्यापित स्टोरफ्रंट",
         loginPortal: "लॉगिन / डैशबोर्ड",
         bookHeader: "शॉपमैन बुक करें",
         searchTitle: "सत्यापित बाज़ार, वर्चुअल स्टोरफ्रंट और इंडस्ट्रियल सप्लायर खोजें",
@@ -1651,10 +1668,13 @@
         "txt-util-admin": t.utilAdmin,
         "txt-tagline": t.tagline,
         "nav-categories": t.navCategories,
-        "nav-markets": t.navMarkets,
+        "nav-occasions": t.navOccasions,
         "nav-storefronts": t.navStorefronts,
-        "nav-tour": t.navTour,
-        "nav-plans": t.navPlans,
+        "nav-about": t.navAbout,
+        "nav-blog": t.navBlog,
+        "nav-reviews": t.navReviews,
+        "bc-home": t.bcHome,
+        "bc-current": t.bcCurrent,
         "btn-login-portal": t.loginPortal,
         "btn-book-header": t.bookHeader,
         "txt-search-title": t.searchTitle,
@@ -1897,17 +1917,33 @@
       loadVendors();
     }
 
+    let vendorPage = 1;
+    const VENDORS_PER_PAGE = 6;
+
+    function goVendorPage(p) {
+      vendorPage = p;
+      renderVendors();
+      document.getElementById("vendors-section").scrollIntoView({ behavior: "smooth" });
+    }
+
     function renderVendors() {
       const t = I18N[currentLang];
       document.getElementById("vendor-filter-status").textContent = t.showingCount(state.vendors.length);
       const grid = document.getElementById("vendor-grid");
+      const pag = document.getElementById("vendor-pagination");
       if (!state.vendors.length) {
         grid.innerHTML = `<div style="grid-column: 1/-1; background: #fff; padding: 28px; border-radius: 14px; border: 1px solid var(--border); text-align: center; color: var(--muted);">${t.noVendors}</div>`;
+        if (pag) pag.innerHTML = "";
         return;
       }
+      const totalPages = Math.max(1, Math.ceil(state.vendors.length / VENDORS_PER_PAGE));
+      if (vendorPage > totalPages) vendorPage = 1;
+      const start = (vendorPage - 1) * VENDORS_PER_PAGE;
+      const pageItems = state.vendors.slice(start, start + VENDORS_PER_PAGE);
+
       const imgs = ["/assets/vendor_showcase.jpg", "/assets/hero_wedding_delhi.jpg", "/assets/hero_industrial_india.jpg", "/assets/hero_luxury_global.jpg", "/assets/hero_events_pandal.jpg"];
-      grid.innerHTML = state.vendors.map((v, i) => {
-        const img = imgs[i % imgs.length];
+      grid.innerHTML = pageItems.map((v, i) => {
+        const img = imgs[(start + i) % imgs.length];
         const cat = currentLang === "hi" ? (v.category_name_hi || v.category_name_en || "") : (v.category_name_en || "");
         const lockHtml = !v.unlocked
           ? `<div class="lock-box">🔒 ${t.phoneLocked}</div>`
@@ -1933,6 +1969,21 @@
           </div>
         `;
       }).join("");
+
+      if (pag) {
+        if (totalPages <= 1) {
+          pag.innerHTML = "";
+        } else {
+          const prevLbl = currentLang === "hi" ? "← पिछला" : "← Prev";
+          const nextLbl = currentLang === "hi" ? "अगला →" : "Next →";
+          let btns = `<button type="button" class="tab-btn" ${vendorPage === 1 ? "disabled style='opacity:.45;cursor:not-allowed;'" : `onclick="goVendorPage(${vendorPage - 1})"`}>${prevLbl}</button>`;
+          for (let p = 1; p <= totalPages; p++) {
+            btns += `<button type="button" class="tab-btn ${p === vendorPage ? "active" : ""}" onclick="goVendorPage(${p})">${p}</button>`;
+          }
+          btns += `<button type="button" class="tab-btn" ${vendorPage === totalPages ? "disabled style='opacity:.45;cursor:not-allowed;'" : `onclick="goVendorPage(${vendorPage + 1})"`}>${nextLbl}</button>`;
+          pag.innerHTML = btns;
+        }
+      }
     }
 
     async function loadCategories() {
@@ -2211,15 +2262,36 @@
       document.getElementById("checklist-modal").classList.add("open");
     }
 
+    function toggleVariantItem(label, checked) {
+      if (checked) activeChecklist.checked.add(label);
+      else activeChecklist.checked.delete(label);
+      renderChecklistItems();
+    }
+
     function renderChecklistItems() {
       const box = document.getElementById("cl-items-list");
       box.innerHTML = activeChecklist.items.map((it, idx) => {
         const isChk = activeChecklist.checked.has(it.name);
+        const varsHtml = (it.variants && it.variants.length)
+          ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;padding-left:22px;">
+              ${it.variants.map((vr) => {
+                const vKey = `${it.name} › ${vr}`;
+                const vChk = activeChecklist.checked.has(vKey);
+                return `<label style="font-size:11.5px;background:${vChk ? "#bae6fd" : "#fff"};border:1px solid #cbd5e1;padding:2px 8px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
+                  <input type="checkbox" ${vChk ? "checked" : ""} onchange="toggleVariantItem('${escapeHtml(vKey)}', this.checked)" />
+                  ${escapeHtml(vr)}
+                </label>`;
+              }).join("")}
+            </div>`
+          : "";
         return `
-          <label class="cl-item-row ${isChk ? "checked" : ""}">
-            <input type="checkbox" ${isChk ? "checked" : ""} onchange="toggleChecklistItem(${idx}, this.checked)" />
-            <span>${escapeHtml(it.name)}</span>
-          </label>
+          <div class="cl-item-row ${isChk ? "checked" : ""}" style="flex-direction:column;align-items:stretch;">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+              <input type="checkbox" ${isChk ? "checked" : ""} onchange="toggleChecklistItem(${idx}, this.checked)" />
+              <span>${escapeHtml(it.name)}</span>
+            </label>
+            ${varsHtml}
+          </div>
         `;
       }).join("");
       document.getElementById("cl-selected-count").textContent = currentLang === "hi"

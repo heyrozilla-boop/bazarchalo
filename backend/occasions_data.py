@@ -571,3 +571,125 @@ if __name__ == "__main__":
     print("\n--- Autocomplete 'कैटरिंग' (hi) ---")
     for r in autocomplete("कैटरिंग", lang="hi"):
         print(f"  {r['icon']} {r['label']} ({r['context']})")
+
+# ── Additional Occasions, Group Gatherings & Corporate Buying ───────────
+OCCASIONS.extend([
+    {
+        "slug": "kitty_party",
+        "name_en": "Kitty Party & Ladies Meet",
+        "name_hi": "किटी पार्टी व महिला मिलन",
+        "icon": "👜",
+        "items": [
+            {"name_en": "Theme Dress / Saree Code", "name_hi": "थीम ड्रेस / साड़ी कोड", "category": "clothing"},
+            {"name_en": "Return Gifts & Hampers", "name_hi": "रिटर्न गिफ्ट व हैम्पर", "category": "gifting"},
+            {"name_en": "Tambola / Housie & Party Games", "name_hi": "तंबोला / हाउज़ी व पार्टी गेम्स", "category": "entertainment"},
+            {"name_en": "Snacks, Starters & Mocktails", "name_hi": "स्नैक्स, स्टार्टर व मॉकटेल", "category": "food"},
+            {"name_en": "Crockery & Serving Platters", "name_hi": "क्रॉकरी व सर्विंग प्लेटर", "category": "crockery",
+             "variants": ["Dinner Plate", "Quarter Plate", "Dessert Plate", "Soup Bowl"]},
+            {"name_en": "Cutlery & Spoons Set", "name_hi": "कटलरी व चम्मच सेट", "category": "crockery",
+             "variants": ["Tablespoon", "Teaspoon", "Serving Spoon", "Coffee Spoon", "Dessert Spoon"]},
+            {"name_en": "Cafe / Lounge Table Booking", "name_hi": "कैफ़े / लाउंज टेबल बुकिंग", "category": "venue"},
+            {"name_en": "Photo Props & Backdrop", "name_hi": "फ़ोटो प्रॉप्स व बैकड्रॉप", "category": "decoration"},
+        ]
+    },
+    {
+        "slug": "get_together",
+        "name_en": "Get-Together & Reunion",
+        "name_hi": "गेट-टुगेदर व रीयूनियन",
+        "icon": "🥂",
+        "items": [
+            {"name_en": "Venue / Farmhouse / Banquet", "name_hi": "वेन्यू / फ़ार्महाउस / बैंक्वेट", "category": "venue"},
+            {"name_en": "Buffet Catering & Live Counters", "name_hi": "बुफ़े कैटरिंग व लाइव काउंटर", "category": "catering"},
+            {"name_en": "Plates & Serving Crockery", "name_hi": "प्लेट व सर्विंग क्रॉकरी", "category": "crockery",
+             "variants": ["Full Dinner Plate", "Half Quarter Plate", "Snack Plate", "Soup Bowl"]},
+            {"name_en": "Spoons & Cutlery", "name_hi": "चम्मच व कटलरी", "category": "crockery",
+             "variants": ["Tablespoon", "Teaspoon", "Serving Spoon", "Coffee Spoon", "Dessert Spoon"]},
+            {"name_en": "Music / Acoustic DJ / Mic", "name_hi": "म्यूजिक / DJ / माइक", "category": "entertainment"},
+            {"name_en": "Group Souvenirs & Mugs", "name_hi": "ग्रुप स्मृति चिह्न व मग", "category": "gifting"},
+            {"name_en": "Group Transport / Tempo Traveller", "name_hi": "ग्रुप ट्रांसपोर्ट / टेम्पो ट्रैवलर", "category": "transport"},
+        ]
+    },
+    {
+        "slug": "corporate_event",
+        "name_en": "Corporate Event & Office Party",
+        "name_hi": "कॉर्पोरेट इवेंट व ऑफ़िस पार्टी",
+        "icon": "🏛️",
+        "items": [
+            {"name_en": "Conference / Banquet Hall", "name_hi": "कॉन्फ़्रेंस / बैंक्वेट हॉल", "category": "venue"},
+            {"name_en": "Stage Backdrop & LED Wall", "name_hi": "स्टेज बैकड्रॉप व LED वॉल", "category": "decoration"},
+            {"name_en": "Audio-Visual, Mic & Projector", "name_hi": "ऑडियो-विज़ुअल, माइक व प्रोजेक्टर", "category": "electronics"},
+            {"name_en": "Trophies, Shields & Certificates", "name_hi": "ट्रॉफ़ी, शील्ड व सर्टिफ़िकेट", "category": "gifting"},
+            {"name_en": "Employee Welcome / Award Kits", "name_hi": "कर्मचारी वेलकम / अवॉर्ड किट", "category": "gifting"},
+            {"name_en": "Corporate Catering & High Tea", "name_hi": "कॉर्पोरेट कैटरिंग व हाई-टी", "category": "catering"},
+            {"name_en": "Event Photographer & Videographer", "name_hi": "इवेंट फ़ोटोग्राफ़र व वीडियोग्राफ़र", "category": "services"},
+            {"name_en": "ID Lanyards & Visitor Badges", "name_hi": "ID लैनयार्ड व विज़िटर बैज", "category": "stationery"},
+        ]
+    },
+    {
+        "slug": "corporate_gifting",
+        "name_en": "Corporate & Office Gift Buying",
+        "name_hi": "कॉर्पोरेट व ऑफ़िस गिफ्टिंग",
+        "icon": "🎁",
+        "items": [
+            {"name_en": "Branded Diaries & Metal Pens", "name_hi": "ब्रांडेड डायरी व मेटल पेन", "category": "stationery"},
+            {"name_en": "Custom Coffee Mugs & Flasks", "name_hi": "कस्टम कॉफ़ी मग व फ़्लास्क", "category": "gifting"},
+            {"name_en": "Dry Fruit & Gourmet Hampers", "name_hi": "ड्राई फ़्रूट व गॉरमेट हैम्पर", "category": "food"},
+            {"name_en": "Tech Gadgets (Powerbank, Earbuds)", "name_hi": "टेक गैजेट्स (पावरबैंक, ईयरबड्स)", "category": "electronics"},
+            {"name_en": "Branded T-Shirts, Hoodies & Caps", "name_hi": "ब्रांडेड टी-शर्ट, हुडी व कैप", "category": "clothing"},
+            {"name_en": "Laptop Bags & Backpacks", "name_hi": "लैपटॉप बैग व बैकपैक", "category": "accessories"},
+            {"name_en": "Silver Coins & Festive Idols", "name_hi": "चाँदी के सिक्के व मूर्तियाँ", "category": "gifting"},
+            {"name_en": "Luxury Gift Packaging & Ribbons", "name_hi": "लग्ज़री गिफ्ट पैकेजिंग व रिबन", "category": "packaging"},
+        ]
+    },
+])
+
+PURPOSES.extend([
+    {
+        "slug": "stationery_shop_setup",
+        "name_en": "Paper & Stationery Shop Setup",
+        "name_hi": "कागज़ व स्टेशनरी शॉप सेटअप",
+        "icon": "📚",
+        "items": [
+            {"name_en": "Display Racks & Pigeonhole Shelves", "name_hi": "डिस्प्ले रैक व शेल्फ", "category": "furniture"},
+            {"name_en": "Notebooks, Registers & A4 Paper Reams", "name_hi": "नोटबुक, रजिस्टर व A4 पेपर रीम", "category": "stationery"},
+            {"name_en": "Pens, Pencils, Markers & Art Supplies", "name_hi": "पेन, पेंसिल, मार्कर व आर्ट सामग्री", "category": "stationery"},
+            {"name_en": "Photocopier & Spiral Binding Machine", "name_hi": "फ़ोटोकॉपी व स्पाइरल बाइंडिंग मशीन", "category": "equipment"},
+            {"name_en": "Billing Counter & Barcode Scanner", "name_hi": "बिलिंग काउंटर व बारकोड स्कैनर", "category": "electronics"},
+            {"name_en": "School Bags, Bottles & Geometry Boxes", "name_hi": "स्कूल बैग, बोतल व ज्योमेट्री बॉक्स", "category": "accessories"},
+        ]
+    },
+    {
+        "slug": "coffee_house_setup",
+        "name_en": "Coffee House / Bakery Café Setup",
+        "name_hi": "कॉफ़ी हाउस / बेकरी कैफ़े सेटअप",
+        "icon": "☕",
+        "items": [
+            {"name_en": "Commercial Espresso & Coffee Machine", "name_hi": "कमर्शियल एस्प्रेसो व कॉफ़ी मशीन", "category": "kitchen_equipment"},
+            {"name_en": "Pastry & Cake Glass Display Chiller", "name_hi": "पेस्ट्री व केक ग्लास डिस्प्ले चिलर", "category": "kitchen_equipment"},
+            {"name_en": "Coffee Cups, Mugs & Saucers", "name_hi": "कॉफ़ी कप, मग व सॉसर", "category": "crockery",
+             "variants": ["Espresso Cup", "Cappuccino Mug", "Latte Glass", "Serving Saucer"]},
+            {"name_en": "Spoons & Stirrers", "name_hi": "चम्मच व स्टिरर", "category": "crockery",
+             "variants": ["Coffee Spoon", "Teaspoon", "Dessert Spoon", "Wooden Stirrer"]},
+            {"name_en": "Lounge Sofas & High Bar Stools", "name_hi": "लाउंज सोफ़ा व हाई बार स्टूल", "category": "furniture"},
+            {"name_en": "Ambient Pendant Lighting & Neon Sign", "name_hi": "पेंडेंट लाइटिंग व नियॉन साइन", "category": "lighting"},
+            {"name_en": "Takeaway Cups, Sleeves & Paper Bags", "name_hi": "टेकअवे कप, स्लीव्स व पेपर बैग", "category": "packaging"},
+        ]
+    },
+])
+
+# Add hierarchical variants to common items across existing occasions/purposes
+ITEM_VARIANTS = {
+    "Plates": ["Dinner Plate", "Quarter Plate", "Dessert Plate", "Soup Bowl"],
+    "Spoons": ["Tablespoon", "Teaspoon", "Serving Spoon", "Coffee Spoon", "Dessert Spoon"],
+    "Glasses": ["Water Glass", "Juice Glass", "Lassi Tumbler", "Mocktail Glass"],
+}
+for group in (OCCASIONS, PURPOSES):
+    for entry in group:
+        for it in entry["items"]:
+            if "variants" not in it:
+                for kw, vars_list in ITEM_VARIANTS.items():
+                    if kw.lower() in it["name_en"].lower():
+                        it["variants"] = vars_list
+                        break
+
+SEARCH_INDEX = build_search_index()

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About BazarChalo.com | Purpose, Vision &amp; Guided Shopping Concierge</title>
+  <meta name="description" content="Learn why BazarChalo.com was built — India's complete shopping &amp; industrial procurement concierge from needle to ship, with Shopman-verified vendors and guided tours." />
+  <style>
+    :root { --sky:#0ea5e9; --sky-dark:#0284c7; --navy:#0f172a; --slate:#334155; --muted:#64748b; --border:#e2e8f0; --bg:#f8fafc; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif; background:var(--bg); color:var(--navy); line-height:1.65; }
+    a { text-decoration:none; color:inherit; }
+    .container { max-width:1180px; margin:0 auto; padding:0 20px; }
+    header { background:#fff; border-bottom:1px solid var(--border); padding:16px 0; position:sticky; top:0; z-index:40; }
+    .nav-wrap { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:800; font-size:20px; color:var(--navy); }
+    .brand img { width:42px; height:42px; border-radius:10px; object-fit:cover; }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; color:var(--slate); }
+    .nav-links a:hover, .nav-links a.active { color:var(--sky-dark); }
+    .lang-pill { display:flex; border:1px solid var(--border); border-radius:999px; overflow:hidden; }
+    .lang-pill button { border:none; background:#fff; padding:6px 14px; font-size:12.5px; font-weight:700; cursor:pointer; }
+    .lang-pill button.active { background:var(--sky); color:#fff; }
+    .breadcrumb { padding:18px 0 6px; font-size:13px; color:var(--muted); display:flex; gap:8px; align-items:center; }
+    .breadcrumb a { color:var(--sky-dark); font-weight:600; }
+    .hero-card { background:linear-gradient(135deg,#0284c7,#0f172a); color:#fff; border-radius:20px; padding:42px 36px; margin:18px 0 28px; }
+    .hero-card h1 { font-size:32px; margin-bottom:12px; }
+    .hero-card p { font-size:16px; opacity:.92; max-width:780px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; margin-bottom:32px; }
+    .card { background:#fff; border:1px solid var(--border); border-radius:16px; padding:24px; }
+    .card h3 { font-size:18px; margin-bottom:8px; color:var(--navy); }
+    .card p { font-size:14px; color:var(--slate); }
+    footer { background:var(--navy); color:#cbd5e1; padding:26px 0; margin-top:48px; font-size:13px; text-align:center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-wrap">
+      <a href="/" class="brand"><img src="/assets/logo.jpg" alt="BazarChalo" /><span>BazarChalo.com</span></a>
+      <nav class="nav-links">
+        <a href="/" id="nav-home"></a>
+        <a href="/about" class="active" id="nav-about"></a>
+        <a href="/blog" id="nav-blog"></a>
+        <a href="/reviews" id="nav-reviews"></a>
+        <a href="/dashboard" id="nav-dash"></a>
+      </nav>
+      <div class="lang-pill">
+        <button type="button" id="btn-en" class="active" onclick="setLang('en')">English</button>
+        <button type="button" id="btn-hi" onclick="setLang('hi')">हिन्दी</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb"><a href="/" id="bc-home"></a> › <span id="bc-cur"></span></div>
+    <section class="hero-card">
+      <h1 id="hero-title"></h1>
+      <p id="hero-desc"></p>
+    </section>
+
+    <section class="grid-3" id="cards-grid"></section>
+  </main>
+
+  <footer id="ft-copy"></footer>
+
+  <script>
+    let lang = "en";
+    const T = {
+      en: {
+        navHome:"Home", navAbout:"About & Purpose", navBlog:"Market Blog", navReviews:"Reviews", navDash:"Dashboard",
+        bcHome:"Home", bcCur:"About Us & Purpose",
+        heroTitle:"Why BazarChalo.com? — From Needle to Ship, Under One Roof",
+        heroDesc:"BazarChalo is built to solve India's biggest shopping & business procurement problem: fragmented wholesale markets, hidden middlemen, and incomplete occasion checklists. Whether you are planning a wedding, birthday, kitty party, or setting up a restaurant, garment shop, or factory — we guide you end-to-end.",
+        cards:[
+          { icon:"🧭", title:"Our Core Purpose", desc:"Instead of wandering across dozens of unorganized lanes, customers get pre-built item checklists (from spoons & nails to CNC machines & bridal lehengas), verified wholesale vendors, and dedicated Shopman support." },
+          { icon:"🛡️", title:"Shopman-Mediated Trust", desc:"Direct online checkout stays locked until our on-ground Shopman inspects the vendor, verifies pricing, and unlocks payment. Every receipt and bill is stored digitally in your vault." },
+          { icon:"🚐", title:"Two Ways to Shop", desc:"Choose either complete procurement & doorstep delivery, or book a guided 1-to-1 family/business shopping tour across Delhi-NCR (28 hubs), Pan-India (23 clusters), or 7 international hubs." },
+          { icon:"🏭", title:"Every Occasion & Every Business", desc:"15+ occasions (Wedding, Birthday, Mundan, Puja, Kitty Party, Corporate Events) and 11+ business setups (Restaurant, Shoe Shop, Garment, Jewellery, Stationery, Coffee House, Factory, Export)." },
+          { icon:"📊", title:"Transparent Estimates", desc:"Clear upfront estimation for Shopman service, vehicle/fuel/toll if needed, and group size planning — zero hidden brokerage." },
+          { icon:"🌍", title:"Pan-India & Global Reach", desc:"From Chandni Chowk and Sadar Bazar to Surat, Pune, Dubai, Milan, and Guangzhou — BazarChalo connects local buyers with direct manufacturers." },
+        ],
+        ftCopy:"© 2026 BazarChalo.com — From Needle to Ship. All rights reserved."
+      },
+      hi: {
+        navHome:"होम", navAbout:"हमारे बारे में", navBlog:"मार्केट ब्लॉग", navReviews:"समीक्षाएँ", navDash:"डैशबोर्ड",
+        bcHome:"होम", bcCur:"हमारे बारे में व उद्देश्य",
+        heroTitle:"BazarChalo.com क्यों? — सुई से जहाज तक, हर ज़रूरत एक साथ",
+        heroDesc:"BazarChalo को भारत की सबसे बड़ी ख़रीदारी और बिज़नेस सोर्सिंग समस्या हल करने के लिए बनाया गया है: बिखरे हुए थोक बाज़ार, अनजान दलाल और अधूरी लिस्ट। चाहे शादी, जन्मदिन, किटी पार्टी हो या रेस्टोरेंट, गारमेंट शॉप या फ़ैक्ट्री सेटअप — हम शुरू से अंत तक साथ रहते हैं।",
+        cards:[
+          { icon:"🧭", title:"हमारा मुख्य उद्देश्य", desc:"अनजान गलियों में भटकने के बजाय ग्राहकों को पहले से तैयार चेकलिस्ट (चम्मच-कील से लेकर CNC मशीन व लहंगे तक), सत्यापित थोक वेंडर और समर्पित शॉपमैन सहायता मिलती है।" },
+          { icon:"🛡️", title:"शॉपमैन-सत्यापित सुरक्षा", desc:"बिना हमारे शॉपमैन की जाँच के ऑनलाइन पेमेंट लॉक रहता है। हर बिल और रसीद आपके डिजिटल वॉल्ट में सुरक्षित रहती है।" },
+          { icon:"🚐", title:"ख़रीदारी के दो विकल्प", desc:"या तो हम सारा सामान खरीदकर आपके घर पहुँचाएँ, या हमारे शॉपमैन के साथ दिल्ली-एनसीआर (28 हब), पैन-इंडिया (23 हब) या 7 अंतरराष्ट्रीय बाज़ारों का 1-टू-1 गाइडेड टूर करें।" },
+          { icon:"🏭", title:"हर अवसर व हर बिज़नेस", desc:"15+ अवसर (शादी, जन्मदिन, मुंडन, पूजा, किटी पार्टी, कॉर्पोरेट इवेंट) और 11+ बिज़नेस सेटअप (रेस्टोरेंट, जूता दुकान, गारमेंट, ज्वेलरी, स्टेशनरी, कॉफ़ी हाउस, फ़ैक्ट्री, एक्सपोर्ट)।" },
+          { icon:"📊", title:"पारदर्शी एस्टीमेट", desc:"शॉपमैन शुल्क, गाड़ी/ईंधन/टोल और ग्रुप साइज़ के अनुसार स्पष्ट अनुमान — कोई छिपी दलाली नहीं।" },
+          { icon:"🌍", title:"पैन-इंडिया व ग्लोबल पहुँच", desc:"चाँदनी चौक और सदर बाज़ार से लेकर सूरत, पुणे, दुबई, मिलान और गुआंगझोउ तक सीधे निर्माताओं से जुड़ाव।" },
+        ],
+        ftCopy:"© 2026 BazarChalo.com — सुई से जहाज तक। सर्वाधिकार सुरक्षित।"
+      }
+    };
+    function render() {
+      const t = T[lang];
+      document.getElementById("btn-en").classList.toggle("active", lang === "en");
+      document.getElementById("btn-hi").classList.toggle("active", lang === "hi");
+      ["navHome","navAbout","navBlog","navReviews","navDash","bcHome","bcCur","heroTitle","heroDesc","ftCopy"].forEach((k) => {
+        const id = k.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
+        const el = document.getElementById(id);
+        if (el) el.textContent = t[k];
+      });
+      document.getElementById("cards-grid").innerHTML = t.cards.map((c) => `
+        <article class="card">
+          <div style="font-size:30px;margin-bottom:10px;">${c.icon}</div>
+          <h3>${c.title}</h3>
+          <p>${c.desc}</p>
+        </article>
+      `).join("");
+    }
+    function setLang(l) { lang = l; render(); }
+    render();
+  </script>
+</body>
+</html>

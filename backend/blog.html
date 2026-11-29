@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BazarChalo Market Blog | Wholesale Guides, Checklists &amp; Sourcing Tips</title>
+  <meta name="description" content="Read expert market guides on Chandni Chowk bridal shopping, Pan-India wholesale hubs, restaurant setup checklists, and corporate gifting on BazarChalo.com." />
+  <style>
+    :root { --sky:#0ea5e9; --sky-dark:#0284c7; --navy:#0f172a; --slate:#334155; --muted:#64748b; --border:#e2e8f0; --bg:#f8fafc; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif; background:var(--bg); color:var(--navy); line-height:1.65; }
+    a { text-decoration:none; color:inherit; }
+    .container { max-width:1180px; margin:0 auto; padding:0 20px; }
+    header { background:#fff; border-bottom:1px solid var(--border); padding:16px 0; position:sticky; top:0; z-index:40; }
+    .nav-wrap { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:800; font-size:20px; }
+    .brand img { width:42px; height:42px; border-radius:10px; object-fit:cover; }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; color:var(--slate); }
+    .nav-links a:hover, .nav-links a.active { color:var(--sky-dark); }
+    .lang-pill { display:flex; border:1px solid var(--border); border-radius:999px; overflow:hidden; }
+    .lang-pill button { border:none; background:#fff; padding:6px 14px; font-size:12.5px; font-weight:700; cursor:pointer; }
+    .lang-pill button.active { background:var(--sky); color:#fff; }
+    .breadcrumb { padding:18px 0 6px; font-size:13px; color:var(--muted); display:flex; gap:8px; align-items:center; }
+    .breadcrumb a { color:var(--sky-dark); font-weight:600; }
+    .page-head { margin:14px 0 24px; }
+    .page-head h1 { font-size:30px; margin-bottom:6px; }
+    .page-head p { color:var(--muted); font-size:15px; }
+    .blog-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:22px; }
+    .blog-card { background:#fff; border:1px solid var(--border); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
+    .blog-card img { width:100%; height:190px; object-fit:cover; }
+    .blog-body { padding:20px; flex:1; display:flex; flex-direction:column; gap:10px; }
+    .blog-tag { display:inline-block; width:max-content; background:#e0f2fe; color:var(--sky-dark); font-size:11.5px; font-weight:800; padding:3px 10px; border-radius:999px; }
+    .blog-body h2 { font-size:18px; color:var(--navy); }
+    .blog-body p { font-size:14px; color:var(--slate); flex:1; }
+    .blog-meta { font-size:12px; color:var(--muted); border-top:1px solid #f1f5f9; padding-top:10px; display:flex; justify-content:space-between; }
+    footer { background:var(--navy); color:#cbd5e1; padding:26px 0; margin-top:48px; font-size:13px; text-align:center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-wrap">
+      <a href="/" class="brand"><img src="/assets/logo.jpg" alt="BazarChalo" /><span>BazarChalo.com</span></a>
+      <nav class="nav-links">
+        <a href="/" id="nav-home"></a>
+        <a href="/about" id="nav-about"></a>
+        <a href="/blog" class="active" id="nav-blog"></a>
+        <a href="/reviews" id="nav-reviews"></a>
+        <a href="/dashboard" id="nav-dash"></a>
+      </nav>
+      <div class="lang-pill">
+        <button type="button" id="btn-en" class="active" onclick="setLang('en')">English</button>
+        <button type="button" id="btn-hi" onclick="setLang('hi')">हिन्दी</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb"><a href="/" id="bc-home"></a> › <span id="bc-cur"></span></div>
+    <div class="page-head">
+      <h1 id="page-title"></h1>
+      <p id="page-sub"></p>
+    </div>
+    <section class="blog-grid" id="blog-grid"></section>
+  </main>
+
+  <footer id="ft-copy"></footer>
+
+  <script>
+    let lang = "en";
+    const T = {
+      en: {
+        navHome:"Home", navAbout:"About & Purpose", navBlog:"Market Blog", navReviews:"Reviews", navDash:"Dashboard",
+        bcHome:"Home", bcCur:"Market Guides & Blog",
+        pageTitle:"BazarChalo Market Insights & Sourcing Blog",
+        pageSub:"Practical wholesale guides, occasion checklists, and real market breakdowns across Delhi-NCR, Pan-India & Global hubs.",
+        posts:[
+          { img:"/assets/card_bridal_festive.jpg", tag:"WEDDING GUIDE", title:"Complete Chandni Chowk & Karol Bagh Bridal Shopping Checklist", desc:"How families save 25–35% by combining Kinari Bazar, Nai Sarak, and South Ex jewellery lanes with a Shopman-led 1-day tour.", date:"Nov 2026 • 6 min read" },
+          { img:"/assets/card_industrial.jpg", tag:"BUSINESS SETUP", title:"Opening a Restaurant or Café? From Nails & Spoons to Commercial Ovens", desc:"A complete item-by-item breakdown of kitchen equipment, crockery variants (dinner, quarter, dessert plates & 5 spoon types), POS billing, and exhaust systems.", date:"Nov 2026 • 8 min read" },
+          { img:"/assets/card_events.jpg", tag:"EVENTS & PARTIES", title:"Birthday, Kitty Party & Corporate Gifting: Planning Without Missing a Single Item", desc:"Age-wise birthday kits, return gifts, tambola sets, corporate hampers, and how to choose between doorstep delivery or a guided market visit.", date:"Nov 2026 • 5 min read" },
+          { img:"/assets/card_luxury_interiors.jpg", tag:"INTERIORS & GLOBAL", title:"Sourcing Villa Chandeliers, Marble & Designer Furniture Across India & Dubai", desc:"How Shopman-mediated inspection prevents quality mismatches and locks online payment until goods are verified.", date:"Nov 2026 • 7 min read" },
+        ],
+        ftCopy:"© 2026 BazarChalo.com — From Needle to Ship. All rights reserved."
+      },
+      hi: {
+        navHome:"होम", navAbout:"हमारे बारे में", navBlog:"मार्केट ब्लॉग", navReviews:"समीक्षाएँ", navDash:"डैशबोर्ड",
+        bcHome:"होम", bcCur:"मार्केट गाइड व ब्लॉग",
+        pageTitle:"BazarChalo मार्केट गाइड और ब्लॉग",
+        pageSub:"दिल्ली-एनसीआर, पैन-इंडिया और ग्लोबल थोक बाज़ारों की असली जानकारी, चेकलिस्ट और बचत के तरीके।",
+        posts:[
+          { img:"/assets/card_bridal_festive.jpg", tag:"शादी गाइड", title:"चाँदनी चौक और करोल बाग़ में शादी की पूरी शॉपिंग कैसे करें", desc:"किनारी बाज़ार, नई सड़क और साउथ एक्स के शोरूम्स को एक दिन के शॉपमैन टूर में जोड़कर 25–35% बचत करने का तरीका।", date:"नवंबर 2026 • 6 मिनट" },
+          { img:"/assets/card_industrial.jpg", tag:"बिज़नेस सेटअप", title:"नया रेस्टोरेंट या कैफ़े खोलना है? कील-चम्मच से लेकर ओवन तक पूरी लिस्ट", desc:"किचन उपकरण, 4 तरह की प्लेटें, 5 तरह के चम्मच, POS बिलिंग मशीन और चिमनी सेटअप की पूरी चेकलिस्ट।", date:"नवंबर 2026 • 8 मिनट" },
+          { img:"/assets/card_events.jpg", tag:"इवेंट व पार्टी", title:"जन्मदिन, किटी पार्टी और कॉर्पोरेट गिफ्टिंग की स्मार्ट प्लानिंग", desc:"उम्र के अनुसार बर्थडे किट, रिटर्न गिफ्ट, कॉर्पोरेट हैम्पर और डिलीवरी बनाम गाइडेड टूर का सही चुनाव।", date:"नवंबर 2026 • 5 मिनट" },
+          { img:"/assets/card_luxury_interiors.jpg", tag:"लग्ज़री इंटीरियर्स", title:"विला झूमर, मार्बल और डिज़ाइनर फ़र्नीचर की सुरक्षित सोर्सिंग", desc:"शॉपमैन द्वारा सामान की जाँच के बाद ही पेमेंट अनलॉक होने से खरीदारी कैसे 100% सुरक्षित बनती है।", date:"नवंबर 2026 • 7 मिनट" },
+        ],
+        ftCopy:"© 2026 BazarChalo.com — सुई से जहाज तक। सर्वाधिकार सुरक्षित।"
+      }
+    };
+    function render() {
+      const t = T[lang];
+      document.getElementById("btn-en").classList.toggle("active", lang === "en");
+      document.getElementById("btn-hi").classList.toggle("active", lang === "hi");
+      ["navHome","navAbout","navBlog","navReviews","navDash","bcHome","bcCur","pageTitle","pageSub","ftCopy"].forEach((k) => {
+        const id = k.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
+        const el = document.getElementById(id);
+        if (el) el.textContent = t[k];
+      });
+      document.getElementById("blog-grid").innerHTML = t.posts.map((p) => `
+        <article class="blog-card">
+          <img src="${p.img}" alt="${p.title}" />
+          <div class="blog-body">
+            <span class="blog-tag">${p.tag}</span>
+            <h2>${p.title}</h2>
+            <p>${p.desc}</p>
+            <div class="blog-meta"><span>${p.date}</span><a href="/" style="color:var(--sky-dark);font-weight:700;">${lang==="hi"?"चेकलिस्ट देखें →":"Explore Checklists →"}</a></div>
+          </div>
+        </article>
+      `).join("");
+    }
+    function setLang(l) { lang = l; render(); }
+    render();
+  </script>
+</body>
+</html>

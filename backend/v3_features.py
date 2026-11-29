@@ -47,11 +47,45 @@ CREATE TABLE IF NOT EXISTS user_searches (
     result_count INTEGER DEFAULT 0,
     created_at TEXT DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS customer_reviews (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    reviewer_name TEXT NOT NULL,
+    city TEXT DEFAULT '',
+    category TEXT DEFAULT 'General',
+    rating INTEGER NOT NULL CHECK(rating >= 1 AND rating <= 5),
+    title TEXT NOT NULL,
+    comment TEXT NOT NULL,
+    created_at TEXT DEFAULT (datetime('now'))
+);
 """
 
+DEMO_REVIEWS = [
+    ("Priya Sharma", "New Delhi", "Bridal & Wedding", 5,
+     "Seamless Chandni Chowk Bridal Tour",
+     "Our dedicated Shopman negotiated direct wholesale rates for 4 bridal lehengas and Kundan sets in one day, with every bill uploaded to our vault."),
+    ("Rajeshwar Patel", "Ahmedabad", "Industrial Procurement", 5,
+     "Verified CNC & Packaging Machinery Sourcing",
+     "BazarChalo connected us directly with verified Pune and Surat manufacturers. The Shopman payment lock gave us total peace of mind."),
+    ("Meera & Vikram Kapoor", "Gurugram", "Family Tour", 5,
+     "Saved 28% on Complete Wedding Trousseau",
+     "From Sadar Bazar gifting hampers to South Ex jewellery, the guided AC vehicle tour saved us 4 days of running around."),
+    ("अनिल कुमार वर्मा", "लखनऊ", "शादी-ब्याह खरीदारी", 5,
+     "एक ही दिन में पूरी शादी की लिस्ट पूरी हुई",
+     "शॉपमैन की मदद से चाँदनी चौक और करोल बाग़ से बिना किसी दलाली के सारा सामान सही दाम में मिल गया।"),
+    ("सुनीता अग्रवाल", "जयपुर", "इवेंट व पूजा सामग्री", 4,
+     "बढ़िया चेकलिस्ट और भरोसेमंद वेंडर",
+     "जन्मदिन और गृह प्रवेश की चेकलिस्ट से एक भी छोटा सामान नहीं छूटा। बिलिंग पूरी तरह पारदर्शी रही।"),
+]
+
 def ensure_v3_schema(conn: sqlite3.Connection):
-    """Create V3 tables if they don't exist."""
+    """Create V3 tables if they don't exist and seed initial reviews."""
     conn.executescript(V3_SCHEMA)
+    if conn.execute("SELECT COUNT(*) FROM customer_reviews").fetchone()[0] == 0:
+        conn.executemany(
+            "INSERT INTO customer_reviews (reviewer_name, city, category, rating, title, comment) VALUES (?, ?, ?, ?, ?, ?)",
+            DEMO_REVIEWS,
+        )
     conn.commit()
 
 # ── Activity Tracking ───────────────────────────────────────────────────
@@ -116,7 +150,7 @@ def get_occasion_items(slug: str, lang: str = "en"):
                 "name": occ[name_key],
                 "icon": occ["icon"],
                 "filters": occ.get("filters", {}),
-                "items": [{"name": it[name_key], "category": it["category"]} for it in occ["items"]],
+                "items": [{"name": it[name_key], "category": it["category"], "variants": it.get("variants", [])} for it in occ["items"]],
             }
     for pur in occasions_data.PURPOSES:
         if pur["slug"] == slug:
@@ -124,7 +158,7 @@ def get_occasion_items(slug: str, lang: str = "en"):
                 "slug": pur["slug"],
                 "name": pur[name_key],
                 "icon": pur["icon"],
-                "items": [{"name": it[name_key], "category": it["category"]} for it in pur["items"]],
+                "items": [{"name": it[name_key], "category": it["category"], "variants": it.get("variants", [])} for it in pur["items"]],
             }
     return None
 
@@ -194,3 +228,28 @@ def get_checklist(conn: sqlite3.Connection, checklist_id: int, user_id: int):
     items_data = get_occasion_items(cl["slug"])
     cl["all_items"] = items_data["items"] if items_data else []
     return cl
+
+# ── Customer Reviews & Ratings ──────────────────────────────────────────
+
+def list_reviews(conn: sqlite3.Connection, limit: int = 50):
+    rows = conn.execute(
+        "SELECT id, reviewer_name, city, category, rating, title, comment, created_at FROM customer_reviews ORDER BY id DESC LIMIT ?",
+        (limit,)
+    ).fetchall()
+    return [{
+        "id": r[0], "reviewer_name": r[1], "city": r[2], "category": r[3],
+        "rating": r[4], "title": r[5], "comment": r[6], "created_at": r[7],
+    } for r in rows]
+
+def add_review(conn: sqlite3.Connection, reviewer_name: str, city: str, category: str,
+               rating: int, title: str, comment: str):
+    r = max(1, min(5, int(rating)))
+    if not reviewer_name.strip() or not title.strip() or not comment.strip():
+        raise ValueError("Name, title, and review comment are required")
+    conn.execute(
+        "INSERT INTO customer_reviews (reviewer_name, city, category, rating, title, comment) VALUES (?, ?, ?, ?, ?, ?)",
+        (reviewer_name.strip(), city.strip(), category.strip() or "General", r, title.strip(), comment.strip())
+    )
+    conn.commit()
+    rid = conn.execute("SELECT last_insert_rowid()").fetchone()[0]
+    return {"id": rid, "ok": True}

@@ -25,6 +25,9 @@ from backend import db, v2_services, v3_features
 ADMIN_HTML_PATH = Path(__file__).resolve().parent / "admin.html"
 PUBLIC_HTML_PATH = Path(__file__).resolve().parent / "public.html"
 DASHBOARD_HTML_PATH = Path(__file__).resolve().parent / "dashboard.html"
+ABOUT_HTML_PATH = Path(__file__).resolve().parent / "about.html"
+BLOG_HTML_PATH = Path(__file__).resolve().parent / "blog.html"
+REVIEWS_HTML_PATH = Path(__file__).resolve().parent / "reviews.html"
 ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 
 
@@ -90,6 +93,12 @@ def dispatch_get(
 
     if path in ("/", "/directory"):
         return HTTPStatus.OK, "text/html; charset=utf-8", PUBLIC_HTML_PATH.read_bytes(), {}
+    if path in ("/about", "/purpose"):
+        return HTTPStatus.OK, "text/html; charset=utf-8", ABOUT_HTML_PATH.read_bytes(), {}
+    if path == "/blog":
+        return HTTPStatus.OK, "text/html; charset=utf-8", BLOG_HTML_PATH.read_bytes(), {}
+    if path == "/reviews":
+        return HTTPStatus.OK, "text/html; charset=utf-8", REVIEWS_HTML_PATH.read_bytes(), {}
     if path in ("/dashboard", "/login"):
         return HTTPStatus.OK, "text/html; charset=utf-8", DASHBOARD_HTML_PATH.read_bytes(), {}
     if path == "/admin":
@@ -259,6 +268,8 @@ def dispatch_get(
             if not cl:
                 return _json_resp(HTTPStatus.NOT_FOUND, {"error": "Not found"})
             return _json_resp(HTTPStatus.OK, cl)
+        if path == "/api/reviews":
+            return _json_resp(HTTPStatus.OK, v3_features.list_reviews(conn))
 
         return _json_resp(HTTPStatus.NOT_FOUND, {"error": f"Route not found: {path}"})
 
@@ -493,6 +504,18 @@ def dispatch_post(
                 return _json_resp(HTTPStatus.UNAUTHORIZED, {"error": "Login required"})
             v3_features.log_activity(conn, viewer["id"], payload.get("action", "page_view"), payload.get("detail", ""))
             return _json_resp(HTTPStatus.OK, {"ok": True})
+        if path == "/api/reviews":
+            v3_features.ensure_v3_schema(conn)
+            res = v3_features.add_review(
+                conn,
+                reviewer_name=payload.get("reviewer_name", ""),
+                city=payload.get("city", ""),
+                category=payload.get("category", "General"),
+                rating=int(payload.get("rating", 5)),
+                title=payload.get("title", ""),
+                comment=payload.get("comment", ""),
+            )
+            return _json_resp(HTTPStatus.CREATED, res)
 
         return _json_resp(HTTPStatus.NOT_FOUND, {"error": f"Route not found: {path}"})
 

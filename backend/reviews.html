@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Reviews &amp; Ratings | BazarChalo.com</title>
+  <meta name="description" content="Read verified customer reviews and submit your rating for BazarChalo guided shopping tours, wholesale vendors, and business procurement." />
+  <style>
+    :root { --sky:#0ea5e9; --sky-dark:#0284c7; --navy:#0f172a; --slate:#334155; --muted:#64748b; --border:#e2e8f0; --bg:#f8fafc; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif; background:var(--bg); color:var(--navy); line-height:1.6; }
+    a { text-decoration:none; color:inherit; }
+    .container { max-width:1180px; margin:0 auto; padding:0 20px; }
+    header { background:#fff; border-bottom:1px solid var(--border); padding:16px 0; position:sticky; top:0; z-index:40; }
+    .nav-wrap { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:800; font-size:20px; }
+    .brand img { width:42px; height:42px; border-radius:10px; object-fit:cover; }
+    .nav-links { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; font-weight:600; color:var(--slate); }
+    .nav-links a:hover, .nav-links a.active { color:var(--sky-dark); }
+    .lang-pill { display:flex; border:1px solid var(--border); border-radius:999px; overflow:hidden; }
+    .lang-pill button { border:none; background:#fff; padding:6px 14px; font-size:12.5px; font-weight:700; cursor:pointer; }
+    .lang-pill button.active { background:var(--sky); color:#fff; }
+    .breadcrumb { padding:18px 0 6px; font-size:13px; color:var(--muted); display:flex; gap:8px; align-items:center; }
+    .breadcrumb a { color:var(--sky-dark); font-weight:600; }
+    .split { display:grid; grid-template-columns:1.4fr 1fr; gap:24px; margin-top:16px; }
+    @media(max-width:900px){ .split{ grid-template-columns:1fr; } }
+    .rev-list { display:grid; gap:14px; }
+    .rev-card, .form-card { background:#fff; border:1px solid var(--border); border-radius:16px; padding:20px; }
+    .stars { color:#f59e0b; font-size:16px; letter-spacing:1px; }
+    .form-card input, .form-card select, .form-card textarea { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; margin-top:6px; margin-bottom:12px; font-size:14px; }
+    .btn-primary { background:var(--sky); color:#fff; border:none; padding:12px 18px; border-radius:10px; font-weight:700; cursor:pointer; width:100%; font-size:14px; }
+    footer { background:var(--navy); color:#cbd5e1; padding:26px 0; margin-top:48px; font-size:13px; text-align:center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-wrap">
+      <a href="/" class="brand"><img src="/assets/logo.jpg" alt="BazarChalo" /><span>BazarChalo.com</span></a>
+      <nav class="nav-links">
+        <a href="/" id="nav-home"></a>
+        <a href="/about" id="nav-about"></a>
+        <a href="/blog" id="nav-blog"></a>
+        <a href="/reviews" class="active" id="nav-reviews"></a>
+        <a href="/dashboard" id="nav-dash"></a>
+      </nav>
+      <div class="lang-pill">
+        <button type="button" id="btn-en" class="active" onclick="setLang('en')">English</button>
+        <button type="button" id="btn-hi" onclick="setLang('hi')">हिन्दी</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb"><a href="/" id="bc-home"></a> › <span id="bc-cur"></span></div>
+    <h1 id="page-title" style="font-size:28px;margin-top:8px;"></h1>
+    <p id="page-sub" style="color:var(--muted);margin-bottom:18px;"></p>
+
+    <div class="split">
+      <div class="rev-list" id="rev-list"></div>
+      <div class="form-card">
+        <h3 id="form-title" style="margin-bottom:12px;"></h3>
+        <form onsubmit="event.preventDefault(); submitReview();">
+          <label id="lbl-name"></label>
+          <input type="text" id="r-name" required />
+          <label id="lbl-city"></label>
+          <input type="text" id="r-city" />
+          <label id="lbl-cat"></label>
+          <input type="text" id="r-cat" value="Wedding &amp; Shopping Tour" />
+          <label id="lbl-rating"></label>
+          <select id="r-rating">
+            <option value="5">★★★★★ (5/5)</option>
+            <option value="4">★★★★☆ (4/5)</option>
+            <option value="3">★★★☆☆ (3/5)</option>
+            <option value="2">★★☆☆☆ (2/5)</option>
+            <option value="1">★☆☆☆☆ (1/5)</option>
+          </select>
+          <label id="lbl-title"></label>
+          <input type="text" id="r-title" required />
+          <label id="lbl-comment"></label>
+          <textarea id="r-comment" rows="4" required></textarea>
+          <button type="submit" class="btn-primary" id="btn-submit"></button>
+        </form>
+        <div id="r-msg" style="margin-top:10px;font-size:13.5px;font-weight:700;"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="ft-copy"></footer>
+
+  <script>
+    let lang = "en";
+    const T = {
+      en: {
+        navHome:"Home", navAbout:"About & Purpose", navBlog:"Market Blog", navReviews:"Reviews", navDash:"Dashboard",
+        bcHome:"Home", bcCur:"Customer Reviews & Ratings",
+        pageTitle:"Verified Customer Reviews & Ratings",
+        pageSub:"Real feedback from families, wedding shoppers, and business owners using BazarChalo.",
+        formTitle:"Write a Review", lblName:"Your Name", lblCity:"City", lblCat:"Category / Occasion",
+        lblRating:"Star Rating", lblTitle:"Review Headline", lblComment:"Your Experience", btnSubmit:"Submit Review",
+        savedOk:"Thank you! Your review has been published.",
+        ftCopy:"© 2026 BazarChalo.com — From Needle to Ship. All rights reserved."
+      },
+      hi: {
+        navHome:"होम", navAbout:"हमारे बारे में", navBlog:"मार्केट ब्लॉग", navReviews:"समीक्षाएँ", navDash:"डैशबोर्ड",
+        bcHome:"होम", bcCur:"ग्राहक समीक्षाएँ व रेटिंग",
+        pageTitle:"सत्यापित ग्राहक समीक्षाएँ और रेटिंग",
+        pageSub:"BazarChalo के परिवारों, शादी खरीदारों और व्यापारियों के वास्तविक अनुभव।",
+        formTitle:"अपनी समीक्षा लिखें", lblName:"आपका नाम", lblCity:"शहर", lblCat:"श्रेणी / अवसर",
+        lblRating:"स्टार रेटिंग", lblTitle:"समीक्षा का शीर्षक", lblComment:"आपका अनुभव", btnSubmit:"समीक्षा सबमिट करें",
+        savedOk:"धन्यवाद! आपकी समीक्षा सफलतापूर्वक जुड़ गई है।",
+        ftCopy:"© 2026 BazarChalo.com — सुई से जहाज तक। सर्वाधिकार सुरक्षित।"
+      }
+    };
+    async function loadReviews() {
+      const list = await fetch("/api/reviews").then((r) => r.json());
+      document.getElementById("rev-list").innerHTML = list.map((r) => `
+        <article class="rev-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="stars">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
+            <span style="font-size:12px;color:var(--muted);">${r.category}</span>
+          </div>
+          <h4 style="font-size:16px;margin-bottom:4px;">${r.title}</h4>
+          <p style="font-size:14px;color:var(--slate);margin-bottom:8px;">${r.comment}</p>
+          <div style="font-size:12.5px;color:var(--muted);font-weight:700;">— ${r.reviewer_name}${r.city ? `, ${r.city}` : ""}</div>
+        </article>
+      `).join("");
+    }
+    async function submitReview() {
+      const res = await fetch("/api/reviews", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          reviewer_name: document.getElementById("r-name").value,
+          city: document.getElementById("r-city").value,
+          category: document.getElementById("r-cat").value,
+          rating: Number(document.getElementById("r-rating").value),
+          title: document.getElementById("r-title").value,
+          comment: document.getElementById("r-comment").value,
+        })
+      });
+      const msg = document.getElementById("r-msg");
+      if (res.ok) {
+        msg.style.color = "#059669";
+        msg.textContent = T[lang].savedOk;
+        document.getElementById("r-title").value = "";
+        document.getElementById("r-comment").value = "";
+        loadReviews();
+      } else {
+        const d = await res.json();
+        msg.style.color = "#b91c1c";
+        msg.textContent = d.error || "Error";
+      }
+    }
+    function render() {
+      const t = T[lang];
+      document.getElementById("btn-en").classList.toggle("active", lang === "en");
+      document.getElementById("btn-hi").classList.toggle("active", lang === "hi");
+      ["navHome","navAbout","navBlog","navReviews","navDash","bcHome","bcCur","pageTitle","pageSub","formTitle","lblName","lblCity","lblCat","lblRating","lblTitle","lblComment","btnSubmit","ftCopy"].forEach((k) => {
+        const id = k.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
+        const el = document.getElementById(id);
+        if (el) el.textContent = t[k];
+      });
+    }
+    function setLang(l) { lang = l; render(); }
+    render();
+    loadReviews();
+  </script>
+</body>
+</html>

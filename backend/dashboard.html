@@ -508,6 +508,40 @@
           </div>
         `;
       }
+      const v3Wrap = document.createElement("div");
+      v3Wrap.id = "v3-user-panels";
+      root.appendChild(v3Wrap);
+      loadV3DashboardPanels();
+    }
+
+    async function loadV3DashboardPanels() {
+      const wrap = document.getElementById("v3-user-panels");
+      if (!wrap) return;
+      try {
+        const [cls, act] = await Promise.all([
+          fetch("/api/my/checklists").then((r) => (r.ok ? r.json() : [])),
+          fetch("/api/my/activity").then((r) => (r.ok ? r.json() : { activity: [], searches: [] })),
+        ]);
+        const clTitle = lang === "hi" ? "मेरी सेव की गई चेकलिस्ट" : "Saved Occasion & Business Checklists";
+        const actTitle = lang === "hi" ? "रीसेंट सर्च व एक्टिविटी लॉग" : "Recent Searches & Activity History";
+        const clHtml = (cls && cls.length)
+          ? `<table><thead><tr><th>Title</th><th>Type</th><th>Selected Items</th><th>Delivery</th><th>Updated</th></tr></thead><tbody>${cls.map((c) => `<tr><td><strong>${c.title_en || c.slug}</strong></td><td>${c.type}</td><td>${(c.checked_items || []).length} items</td><td>${c.delivery_mode}</td><td>${c.updated_at || c.created_at}</td></tr>`).join("")}</tbody></table>`
+          : `<p style="font-size:13.5px;color:#64748b;">${lang === "hi" ? "अभी कोई चेकलिस्ट सेव नहीं है। होमपेज से किसी भी अवसर की चेकलिस्ट सेव करें।" : "No saved checklists yet. Open any occasion or business setup on the homepage to save one."}</p>`;
+
+        const searches = act.searches || [];
+        const activities = act.activity || [];
+        const searchBadges = searches.length
+          ? searches.map((s) => `<span class="badge badge-ok" style="margin:2px 4px;">🔍 ${s.query} (${s.results})</span>`).join("")
+          : `<span style="font-size:13px;color:#64748b;">${lang === "hi" ? "कोई हालिया खोज नहीं।" : "No recent searches logged."}</span>`;
+        const actRows = activities.length
+          ? `<table><thead><tr><th>Action</th><th>Detail</th><th>Time</th></tr></thead><tbody>${activities.map((a) => `<tr><td>${a.action}</td><td>${a.detail || "-"}</td><td>${a.created_at}</td></tr>`).join("")}</tbody></table>`
+          : `<p style="font-size:13px;color:#64748b;margin-top:8px;">${lang === "hi" ? "कोई हालिया गतिविधि नहीं।" : "No recent activity yet."}</p>`;
+
+        wrap.innerHTML = `
+          <div class="card"><h2>${clTitle}</h2>${clHtml}</div>
+          <div class="card"><h2>${actTitle}</h2><div style="margin-bottom:10px;">${searchBadges}</div>${actRows}</div>
+        `;
+      } catch (e) {}
     }
 
     async function buyPass(planCode, amount) {
