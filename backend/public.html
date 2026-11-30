@@ -926,10 +926,11 @@
       <!-- Separate Search Mode Tabs -->
       <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px;" id="search-mode-tabs">
         <button type="button" class="tab-btn active" onclick="setSearchMode('all', this)" id="smt-all">🔍 Master Search</button>
-        <button type="button" class="tab-btn" onclick="setSearchMode('occasion', this)" id="smt-occ">🎉 By Occasion</button>
+        <button type="button" class="tab-btn" onclick="setSearchMode('occasion', this)" id="smt-occ">🎉 By Occasion / Event</button>
         <button type="button" class="tab-btn" onclick="setSearchMode('purpose', this)" id="smt-pur">🏭 By Business Setup</button>
-        <button type="button" class="tab-btn" onclick="setSearchMode('category', this)" id="smt-cat">📂 By Category</button>
-        <button type="button" class="tab-btn" onclick="setSearchMode('location', this)" id="smt-loc">📍 By Location</button>
+        <button type="button" class="tab-btn" onclick="setSearchMode('visit', this)" id="smt-visit">🚐 Market Visits &amp; Tours</button>
+        <button type="button" class="tab-btn" onclick="setSearchMode('category', this)" id="smt-cat">📂 By Category (158)</button>
+        <button type="button" class="tab-btn" onclick="setSearchMode('location', this)" id="smt-loc">📍 By Location (58)</button>
       </div>
 
       <!-- Dedicated 2-Column Justdial/Sulekha Search & Filter Workspace -->
@@ -2648,10 +2649,16 @@
     function closeSearchWorkspace() {
       document.getElementById("search-workspace").style.display = "none";
     }
+    function updateBreadcrumb(trail) {
+      const el = document.getElementById("bc-current");
+      if (el) el.textContent = trail;
+    }
+
     function setSearchMode(mode, btn) {
       currentSearchMode = mode;
       document.querySelectorAll("#search-mode-tabs .tab-btn").forEach((b) => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
+      updateBreadcrumb(btn ? btn.textContent.trim() : "Search");
       document.getElementById("search-workspace").style.display = "block";
       runEnterpriseSearch();
     }
@@ -2681,7 +2688,18 @@
       const items = (acData && acData.results) || [];
       let html = "";
 
-      if (currentSearchMode === "occasion" || (items.length && currentSearchMode !== "location")) {
+      if (currentSearchMode === "visit") {
+        html += `<div>
+          <h4 style="font-size:14.5px;font-weight:800;margin-bottom:8px;color:var(--navy);">${currentLang==="hi"?"गाइडेड मार्केट विज़िट, इंडस्ट्रियल टूर और ह्यूमन हेल्पर बुकिंग":"Guided Market Visits, Industrial Tours & Human Helper Booking"}</h4>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;">
+            <a href="#tour-section" onclick="closeSearchWorkspace()" style="padding:14px;border:1px solid #bae6fd;border-radius:10px;background:#f0f9ff;display:block;"><strong>🛍️ ${currentLang==="hi"?"दिल्ली-एनसीआर फ़ैमिली / शादी टूर":"Delhi-NCR Family & Bridal Market Visit"}</strong><div style="font-size:12px;color:var(--sky-dark);margin-top:4px;">${currentLang==="hi"?"पर्सनल हेल्पर + गाड़ी + मोलभाव →":"Hire Shopman + Car + Negotiation →"}</div></a>
+            <a href="#tour-section" onclick="closeSearchWorkspace();filterByGeo('pan_india')" style="padding:14px;border:1px solid #bae6fd;border-radius:10px;background:#f0f9ff;display:block;"><strong>🏭 ${currentLang==="hi"?"पैन-इंडिया इंडस्ट्रियल व फ़ैक्ट्री विज़िट":"Pan-India Industrial & Factory Visit"}</strong><div style="font-size:12px;color:var(--sky-dark);margin-top:4px;">${currentLang==="hi"?"सूरत, पुणे, अहमदाबाद, भिवंडी →":"Surat, Pune, Ahmedabad, Bhiwandi →"}</div></a>
+            <a href="#map-section" onclick="closeSearchWorkspace()" style="padding:14px;border:1px solid #bae6fd;border-radius:10px;background:#f0f9ff;display:block;"><strong>✈️ ${currentLang==="hi"?"अंतरराष्ट्रीय शॉपिंग टूर (चीन, दुबई, सिंगापुर)":"International Shopping Tour (China, Dubai, Milan)"}</strong><div style="font-size:12px;color:var(--sky-dark);margin-top:4px;">${currentLang==="hi"?"कॉल / WhatsApp पर कस्टम प्लान →":"Call / WhatsApp Custom Escort →"}</div></a>
+          </div>
+        </div>`;
+      }
+
+      if (currentSearchMode === "occasion" || (items.length && currentSearchMode !== "location" && currentSearchMode !== "visit")) {
         const list = items.length ? items : v3Occasions.slice(0, 8).map((o) => ({ label: o.name, type: "occasion", context: `${o.item_count} items`, icon: o.icon, slug: o.slug }));
         html += `<div>
           <h4 style="font-size:14.5px;font-weight:800;margin-bottom:8px;color:var(--navy);">${currentLang==="hi"?"मिलते-जुलते अवसर, आइटम व चेकलिस्ट":"Matching Occasions, Business Setups & Items"} (${list.length})</h4>
