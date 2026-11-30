@@ -201,6 +201,8 @@ def ensure_v4_schema_and_seed(conn: sqlite3.Connection) -> None:
     """Create 5-level SQLite hierarchy tables and seed if empty."""
     conn.executescript(V4_SCHEMA)
     if conn.execute("SELECT COUNT(*) FROM segments").fetchone()[0] > 0:
+        from backend import mega_salon_expand
+        mega_salon_expand.upgrade_salon_in_db(conn)
         return
 
     seg_ids = {}

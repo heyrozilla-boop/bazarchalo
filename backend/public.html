@@ -766,6 +766,9 @@
       .trust-strip { grid-template-columns: repeat(2, 1fr); }
       .tour-split, .footer-grid { grid-template-columns: 1fr; }
     }
+    @media (max-width: 820px) {
+      .sw-grid { grid-template-columns: 1fr !important; }
+    }
     @media (max-width: 640px) {
       .search-box, .visual-grid-4, .vendor-grid, .plans-grid, .sku-grid, .form-grid { grid-template-columns: 1fr; }
       .slider-wrap { height: 340px; }
@@ -909,36 +912,66 @@
         <h2 id="txt-search-title"></h2>
         <span class="pill-badge" id="txt-search-badge"></span>
       </div>
-      <form class="search-box" style="grid-template-columns: 1fr 1fr 1fr 1.6fr auto;" onsubmit="event.preventDefault(); applyDirectorySearch();">
-        <div class="search-field">
-          <span>🎉</span>
-          <select id="filter-occasion" aria-label="By Occasion" onchange="if(this.value) openOccasionChecklist(this.value, 'occasion');">
-            <option value="">All Occasions</option>
-          </select>
-        </div>
-        <div class="search-field">
-          <span>🏭</span>
-          <select id="filter-purpose" aria-label="By Business Setup" onchange="if(this.value) openOccasionChecklist(this.value, 'purpose');">
-            <option value="">All Business Setups</option>
-          </select>
-        </div>
-        <div class="search-field">
-          <span>📍</span>
-          <select id="filter-section" aria-label="Region">
-            <option value=""></option>
-            <option value="delhi_ncr"></option>
-            <option value="pan_india"></option>
-            <option value="international"></option>
-          </select>
-        </div>
-        <div class="search-field search-field-ac">
-          <span>🔍</span>
-          <input type="text" id="filter-q" autocomplete="off" oninput="onSearchInput(this.value)" onfocus="onSearchInput(this.value)" />
+      <!-- Clean Justdial/Google-Style Master Search Bar -->
+      <form class="search-box" style="grid-template-columns: 1fr auto auto; max-width: 980px; margin: 0 auto;" onsubmit="event.preventDefault(); runEnterpriseSearch();">
+        <div class="search-field search-field-ac" style="border-right:1px solid var(--border); padding: 13px 16px;">
+          <span style="font-size:18px;">🔍</span>
+          <input type="text" id="filter-q" autocomplete="off" oninput="onSearchInput(this.value)" onfocus="onSearchInput(this.value)" style="font-size:15px;" />
           <div class="ac-dropdown" id="ac-dropdown"></div>
         </div>
-        <button type="submit" class="search-submit" id="btn-search-submit"></button>
+        <button type="button" onclick="toggleAdvSearch()" style="border:0;background:#f1f5f9;color:var(--navy);padding:0 18px;font-weight:700;font-size:13.5px;cursor:pointer;border-right:1px solid var(--border);" id="btn-adv-toggle">⚙️ Filters</button>
+        <button type="submit" class="search-submit" id="btn-search-submit" style="padding: 0 28px;"></button>
       </form>
-      <select id="filter-mode" style="display:none;"><option value=""></option><option value="retail"></option><option value="bulk"></option></select>
+
+      <!-- Separate Search Mode Tabs -->
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px;" id="search-mode-tabs">
+        <button type="button" class="tab-btn active" onclick="setSearchMode('all', this)" id="smt-all">🔍 Master Search</button>
+        <button type="button" class="tab-btn" onclick="setSearchMode('occasion', this)" id="smt-occ">🎉 By Occasion</button>
+        <button type="button" class="tab-btn" onclick="setSearchMode('purpose', this)" id="smt-pur">🏭 By Business Setup</button>
+        <button type="button" class="tab-btn" onclick="setSearchMode('category', this)" id="smt-cat">📂 By Category</button>
+        <button type="button" class="tab-btn" onclick="setSearchMode('location', this)" id="smt-loc">📍 By Location</button>
+      </div>
+
+      <!-- Dedicated 2-Column Justdial/Sulekha Search & Filter Workspace -->
+      <div id="search-workspace" style="display:none;margin-top:20px;background:#fff;border:1px solid #bae6fd;border-radius:16px;padding:20px;box-shadow:var(--shadow-md);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:10px;">
+          <strong style="font-size:16px;color:var(--navy);" id="sw-title">Search Results &amp; Filters</strong>
+          <button type="button" onclick="closeSearchWorkspace()" class="btn btn-outline" style="padding:5px 12px;font-size:12px;">✕ Close</button>
+        </div>
+        <div style="display:grid;grid-template-columns:270px 1fr;gap:20px;align-items:start;" class="sw-grid">
+          <!-- Left Sidebar Filters -->
+          <aside style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <label style="font-size:12px;font-weight:800;color:var(--slate);display:block;margin-bottom:5px;" id="lbl-sw-occ">Occasion / Event</label>
+              <select id="filter-occasion" onchange="if(this.value) openOccasionChecklist(this.value, 'occasion');" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--border);font-size:13px;"><option value="">All Occasions</option></select>
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:800;color:var(--slate);display:block;margin-bottom:5px;" id="lbl-sw-pur">Business / Industry Setup</label>
+              <select id="filter-purpose" onchange="if(this.value) openOccasionChecklist(this.value, 'purpose');" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--border);font-size:13px;"><option value="">All Business Setups</option></select>
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:800;color:var(--slate);display:block;margin-bottom:5px;" id="lbl-sw-loc">Location / Market Hub</label>
+              <select id="filter-section" onchange="runEnterpriseSearch()" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--border);font-size:13px;">
+                <option value=""></option>
+                <option value="delhi_ncr"></option>
+                <option value="pan_india"></option>
+                <option value="international"></option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:800;color:var(--slate);display:block;margin-bottom:5px;" id="lbl-sw-mode">Buying Mode</label>
+              <select id="filter-mode" onchange="runEnterpriseSearch()" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--border);font-size:13px;">
+                <option value=""></option>
+                <option value="retail"></option>
+                <option value="bulk"></option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="runEnterpriseSearch()" style="width:100%;">Apply Filters</button>
+          </aside>
+          <!-- Right Results Panel -->
+          <div id="sw-results" style="display:flex;flex-direction:column;gap:14px;min-width:0;"></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1498,15 +1531,15 @@
             cta2: "Build Your Checklist",
           },
         ],
-        howBadge: "REAL HUMAN ASSISTANCE • NOT JUST A DIRECTORY",
-        howTitle: "How BazarChalo Helps You Buy (In 3 Simple Steps)",
-        howCta: "Book Your Helper Now",
-        how1T: "1. Pick Your Occasion or Business",
-        how1D: "Choose Wedding, Birthday, Restaurant, Factory or any setup to get a ready-made item checklist.",
-        how2T: "2. Get a Real Human Helper (Shopman)",
-        how2D: "Our trained helper goes shop-to-shop with you in person, OR buys & delivers everything for you.",
-        how3T: "3. Check Quality First, Pay Safely",
-        how3D: "Get direct wholesale rates & official bills. Online payment stays locked until our helper inspects.",
+        howBadge: "PERSONAL HUMAN SHOPPING ASSISTANCE • ZERO CONFUSION",
+        howTitle: "We Supervise, Tour, Negotiate & Save Your Time & Money",
+        howCta: "Book Your Shopping Helper",
+        how1T: "1. We Remove Confusion & Crowd Stress",
+        how1D: "Tell us your occasion or business setup. Get a complete checklist and let our helper plan the exact route.",
+        how2T: "2. Right Vendor, Right Rate & Negotiation",
+        how2D: "Our trained helper takes you straight to trusted wholesale shops, negotiates the best price, and supervises quality.",
+        how3T: "3. Guided Tour or Doorstep Delivery",
+        how3D: "Come with us in an AC vehicle OR let us buy & deliver everything with official bills and payment protection.",
         kpiPillars: "Main Categories",
         kpiCats: "Product Groups",
         kpiSubs: "Specializations",
@@ -1672,15 +1705,15 @@
             cta2: "चेकलिस्ट बनाएँ",
           },
         ],
-        howBadge: "असली इंसानी मदद • केवल लिस्टिंग नहीं",
-        howTitle: "BazarChalo आपकी ख़रीदारी कैसे आसान बनाता है (3 आसान कदम)",
-        howCta: "अभी हेल्पर बुक करें",
-        how1T: "1. अपना अवसर या बिज़नेस चुनें",
-        how1D: "शादी, जन्मदिन, रेस्टोरेंट या फ़ैक्ट्री चुनें और पहले से तैयार सामान की पूरी लिस्ट देखें।",
-        how2T: "2. पर्सनल शॉपिंग हेल्पर पाएँ",
-        how2D: "हमारा अनुभवी हेल्पर आपके साथ दुकान-दुकान चलता है, या आपकी ओर से सारा सामान खरीदकर पहुँचाता है।",
-        how3T: "3. पहले जाँचें, फिर सुरक्षित भुगतान करें",
-        how3D: "सीधे थोक भाव और पक्का बिल पाएँ। बिना हमारे हेल्पर की जाँच के ऑनलाइन पेमेंट लॉक रहता है।",
+        howBadge: "असली मानवीय सहायता • कोई भीड़भाड़ या कन्फ्यूज़न नहीं",
+        howTitle: "हम आपको सुपरवाइज़ करते हैं, टूर कराते हैं, मोलभाव करके सही रेट दिलाते हैं",
+        howCta: "अपना शॉपिंग हेल्पर बुक करें",
+        how1T: "1. भीड़भाड़, कन्फ्यूज़न और समय की बचत",
+        how1D: "अपना अवसर या बिज़नेस चुनें — हम पूरा रूट प्लान करते हैं ताकि आपको अनजान बाज़ार में भटकना न पड़े।",
+        how2T: "2. सही वेंडर, सही दाम और पक्का मोलभाव",
+        how2D: "हमारा अनुभवी हेल्पर आपको सीधे सही थोक दुकान पर ले जाता है, मोलभाव कराता है और क्वालिटी चेक करता है।",
+        how3T: "3. गाइडेड टूर या पूरी होम डिलीवरी",
+        how3D: "चाहे हमारे साथ AC गाड़ी में टूर करें या हम सारा सामान खरीदकर पक्के बिल के साथ आपके पास पहुँचा दें।",
         kpiPillars: "मुख्य श्रेणियाँ",
         kpiCats: "उत्पाद समूह",
         kpiSubs: "विशेषज्ञताएँ",
@@ -2600,6 +2633,99 @@
       document.querySelectorAll("#category-pill-list .sub-pill").forEach((el) => {
         el.style.display = !term || el.textContent.toLowerCase().includes(term) ? "inline-flex" : "none";
       });
+    }
+
+    let currentSearchMode = "all";
+    function toggleAdvSearch() {
+      const ws = document.getElementById("search-workspace");
+      if (ws.style.display === "none") {
+        ws.style.display = "block";
+        runEnterpriseSearch();
+      } else {
+        ws.style.display = "none";
+      }
+    }
+    function closeSearchWorkspace() {
+      document.getElementById("search-workspace").style.display = "none";
+    }
+    function setSearchMode(mode, btn) {
+      currentSearchMode = mode;
+      document.querySelectorAll("#search-mode-tabs .tab-btn").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById("search-workspace").style.display = "block";
+      runEnterpriseSearch();
+    }
+    async function runEnterpriseSearch() {
+      const ws = document.getElementById("search-workspace");
+      ws.style.display = "block";
+      const acBox = document.getElementById("ac-dropdown");
+      if (acBox) acBox.classList.remove("open");
+
+      const q = (document.getElementById("filter-q").value || "").trim();
+      state.section = document.getElementById("filter-section").value;
+      state.q = q;
+      state.buyingMode = document.getElementById("filter-mode").value;
+
+      const resBox = document.getElementById("sw-results");
+      resBox.innerHTML = `<div style="padding:16px;color:var(--muted);font-weight:600;">${currentLang==="hi"?"खोज परिणाम लोड हो रहे हैं...":"Searching checklists, items & verified shops..."}</div>`;
+
+      const [acData, vendors] = await Promise.all([
+        q ? fetch(`/api/search/autocomplete?q=${encodeURIComponent(q)}&lang=${currentLang}&limit=16`).then((r) => r.json()) : Promise.resolve({ results: [] }),
+        fetch(`/api/vendors?public=1&q=${encodeURIComponent(q)}&section=${encodeURIComponent(state.section)}&buying_mode=${encodeURIComponent(state.buyingMode)}`).then((r) => r.json()),
+      ]);
+
+      state.vendors = Array.isArray(vendors) ? vendors : [];
+      vendorPage = 1;
+      renderVendors();
+
+      const items = (acData && acData.results) || [];
+      let html = "";
+
+      if (currentSearchMode === "occasion" || (items.length && currentSearchMode !== "location")) {
+        const list = items.length ? items : v3Occasions.slice(0, 8).map((o) => ({ label: o.name, type: "occasion", context: `${o.item_count} items`, icon: o.icon, slug: o.slug }));
+        html += `<div>
+          <h4 style="font-size:14.5px;font-weight:800;margin-bottom:8px;color:var(--navy);">${currentLang==="hi"?"मिलते-जुलते अवसर, आइटम व चेकलिस्ट":"Matching Occasions, Business Setups & Items"} (${list.length})</h4>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;">
+            ${list.map((r) => `
+              <div onclick="openOccasionChecklist('${escapeHtml(r.slug)}','${escapeHtml(r.type)}')" style="padding:12px;border:1px solid #bae6fd;border-radius:10px;background:#f0f9ff;cursor:pointer;display:flex;flex-direction:column;gap:4px;">
+                <strong style="font-size:13.5px;color:var(--navy);">${r.icon || "📋"} ${q ? highlightMatch(r.label, q) : escapeHtml(r.label)}</strong>
+                <span style="font-size:11.5px;color:var(--sky-dark);font-weight:700;">${escapeHtml(r.context || r.type)} →</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>`;
+      }
+
+      if (currentSearchMode === "purpose" && !q) {
+        html += `<div>
+          <h4 style="font-size:14.5px;font-weight:800;margin-bottom:8px;color:var(--navy);">${currentLang==="hi"?"बिज़नेस व इंडस्ट्री सेटअप":"Business & Industry Setups"}</h4>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;">
+            ${v3Purposes.map((p) => `
+              <div onclick="openOccasionChecklist('${escapeHtml(p.slug)}','purpose')" style="padding:12px;border:1px solid #bae6fd;border-radius:10px;background:#f0f9ff;cursor:pointer;">
+                <strong style="font-size:13.5px;">${p.icon || "🏭"} ${escapeHtml(p.name)}</strong>
+                <div style="font-size:11.5px;color:var(--sky-dark);margin-top:3px;">${p.item_count} items →</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>`;
+      }
+
+      html += `<div>
+        <h4 style="font-size:14.5px;font-weight:800;margin-bottom:8px;color:var(--navy);">${currentLang==="hi"?"सत्यापित दुकानें व थोक वेंडर":"Matching Trusted Shops & Wholesalers"} (${state.vendors.length})</h4>
+        ${state.vendors.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">
+          ${state.vendors.slice(0, 6).map((v) => `
+            <div style="padding:12px;border:1px solid var(--border);border-radius:10px;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <div style="font-weight:800;font-size:13.5px;">${escapeHtml(v.name)}</div>
+                <div style="font-size:12px;color:var(--muted);">${escapeHtml(v.city || v.hub_name || "India")} • ★ ${(v.rating || 4.8).toFixed(1)}</div>
+              </div>
+              <button type="button" class="btn btn-primary" style="padding:6px 10px;font-size:12px;" onclick="openStorefront(${v.id})">${currentLang==="hi"?"देखें":"View"}</button>
+            </div>
+          `).join("")}
+        </div>` : `<div style="padding:12px;background:#f8fafc;border-radius:10px;font-size:13px;color:var(--muted);">${currentLang==="hi"?"सीधी दुकान नहीं मिली — ऊपर दिए गए चेकलिस्ट आइटम चुनकर हमारे हेल्पर से जुड़ें।":"No exact shop name match — click any matching checklist above and our Helper will source it for you."}</div>`}
+      </div>`;
+
+      resBox.innerHTML = html;
     }
 
     async function boot() {
