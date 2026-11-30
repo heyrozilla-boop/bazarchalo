@@ -81,8 +81,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
-      padding: 16px 20px;
+      gap: 24px;
+      padding: 20px 24px;
       max-width: 1280px;
       margin: 0 auto;
     }
@@ -195,18 +195,20 @@
     .search-band {
       background: linear-gradient(180deg, #ffffff 0%, var(--sky-pale) 100%);
       border-bottom: 1px solid var(--border);
-      padding: 18px 0 22px;
+      padding: 28px 0 32px;
+      position: relative;
+      z-index: 45;
     }
     .search-headline {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
     }
     .search-headline h2 {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 800;
       color: var(--navy);
     }
@@ -217,7 +219,7 @@
       background: #ffffff;
       border: 1px solid #bae6fd;
       color: var(--sky-primary);
-      padding: 4px 12px;
+      padding: 5px 14px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -229,7 +231,7 @@
       background: #ffffff;
       border: 2px solid var(--sky-primary);
       border-radius: 14px;
-      overflow: hidden;
+      overflow: visible;
       box-shadow: var(--shadow-md);
     }
     .search-field {
@@ -259,6 +261,8 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
+      border-radius: 0 12px 12px 0;
+      padding: 0 20px;
     }
     .search-submit:hover { background: #0369a1; }
 
@@ -825,13 +829,16 @@
     .occ-title { font-size: 14.5px; font-weight: 800; color: var(--navy); }
     .occ-count { font-size: 12px; color: var(--sky-dark); font-weight: 700; }
     .cl-items-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 10px;
-      max-height: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 400px;
       overflow-y: auto;
-      margin: 14px 0;
+      margin: 16px 0;
       padding: 4px;
+    }
+    .cl-items-list > div {
+      flex-shrink: 0;
     }
     .cl-item-row {
       display: flex;
@@ -843,6 +850,9 @@
       background: #f8fafc;
       cursor: pointer;
       font-size: 13px;
+      line-height: 1.35;
+      word-break: break-word;
+      min-width: 0;
     }
     .cl-item-row.checked { background: #e0f2fe; border-color: #38bdf8; font-weight: 700; }
   </style>
@@ -933,13 +943,14 @@
   </section>
 
   <main class="container">
-    <div style="padding:18px 0 4px;font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap;" aria-label="Breadcrumb">
+    <div style="margin-top:18px;padding:10px 16px;background:#fff;border:1px solid var(--border);border-radius:12px;font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:var(--shadow-sm);" aria-label="Breadcrumb">
+      <span>🧭</span>
       <a href="/" style="color:var(--sky-primary);font-weight:700;" id="bc-home">Home</a> ›
-      <span id="bc-current">Directory, Checklists &amp; Verified Storefronts</span>
-      <span style="margin-left:auto;display:flex;gap:12px;">
-        <a href="/about" style="color:var(--sky-primary);font-weight:600;">About</a>
-        <a href="/blog" style="color:var(--sky-primary);font-weight:600;">Blog</a>
-        <a href="/reviews" style="color:var(--sky-primary);font-weight:600;">Reviews</a>
+      <span id="bc-current" style="font-weight:600;color:var(--navy);">Personal Shopping Helper, Checklists &amp; Trusted Shops</span>
+      <span style="margin-left:auto;display:flex;gap:14px;">
+        <a href="/about" style="color:var(--sky-primary);font-weight:700;">How We Help</a>
+        <a href="/blog" style="color:var(--sky-primary);font-weight:700;">Market Blog</a>
+        <a href="/reviews" style="color:var(--sky-primary);font-weight:700;">Reviews</a>
       </span>
     </div>
     <!-- Auto-Playing Interactive Hero Image Slider -->
@@ -1120,7 +1131,10 @@
 
       <!-- Dynamic Taxonomy & Subcategory Drawer -->
       <div class="cat-drawer">
-        <div class="tab-row" id="pillar-tabs"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div class="tab-row" id="pillar-tabs" style="margin-bottom:0;"></div>
+          <input type="text" id="cat-quick-filter" placeholder="Filter categories / sub-categories..." oninput="filterCatPills(this.value)" style="padding:8px 14px;border:1px solid #bae6fd;border-radius:10px;font-size:13px;min-width:240px;" />
+        </div>
         <div id="category-pill-list" class="sub-pill-list"></div>
         <div id="subcategory-box" style="margin-top: 12px; display: none;">
           <strong style="font-size: 13px; color: var(--slate);" id="txt-subcat-label"></strong>
@@ -1373,6 +1387,13 @@
         <div id="cl-save-msg" style="margin-top: 10px; font-size: 13.5px; font-weight: 700;"></div>
       </div>
     </div>
+  </div>
+
+  <!-- Floating Justdial-style Interactive Helper Bar -->
+  <div style="position:fixed;bottom:18px;right:18px;z-index:90;display:flex;gap:8px;flex-wrap:wrap;background:#0f172a;padding:8px 12px;border-radius:999px;box-shadow:0 12px 30px rgba(15,23,42,.28);border:1px solid rgba(56,189,248,.4);">
+    <a href="#occasions-section" style="background:#0ea5e9;color:#fff;padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:800;">📋 Checklist</a>
+    <a href="#tour-section" style="background:#22c55e;color:#fff;padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:800;">🤝 Book Helper</a>
+    <a href="https://wa.me/919811000000" target="_blank" rel="noopener" style="background:#fff;color:#0f172a;padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:800;">💬 WhatsApp</a>
   </div>
 
   <!-- Comprehensive Multi-Column Justdial-Style Footer -->
@@ -2572,6 +2593,13 @@
 
     function closeChecklistModal() {
       document.getElementById("checklist-modal").classList.remove("open");
+    }
+
+    function filterCatPills(q) {
+      const term = (q || "").trim().toLowerCase();
+      document.querySelectorAll("#category-pill-list .sub-pill").forEach((el) => {
+        el.style.display = !term || el.textContent.toLowerCase().includes(term) ? "inline-flex" : "none";
+      });
     }
 
     async function boot() {
