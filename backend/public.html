@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -1118,6 +1120,30 @@
       <div id="vendor-pagination" style="display:flex;justify-content:center;align-items:center;gap:8px;margin-top:24px;flex-wrap:wrap;"></div>
     </section>
 
+    <!-- V4: Interactive Vendor Map & International Contact-Us Desk -->
+    <section class="section" id="map-section">
+      <div class="sec-head">
+        <div>
+          <h3 id="txt-map-heading">Interactive Vendor Map &amp; Tour Distance</h3>
+          <p id="txt-map-sub">Explore verified showrooms, distances from Delhi-NCR, and Shopman-guided route stops.</p>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:stretch;">
+        <div id="bazar-map" style="height:340px;border-radius:16px;border:1px solid var(--border);background:#e0f2fe;z-index:1;"></div>
+        <div style="background:linear-gradient(135deg,#0f172a,#0284c7);color:#fff;border-radius:16px;padding:26px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div>
+            <span style="background:rgba(255,255,255,.18);padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;" id="txt-intl-badge">INTERNATIONAL &amp; INDUSTRIAL DESK</span>
+            <h4 style="font-size:20px;margin:10px 0 8px;" id="txt-intl-title">China, Singapore, Dubai, Milan &amp; Industrial Visits</h4>
+            <p style="font-size:13.5px;opacity:.9;" id="txt-intl-desc">Consulting &amp; international sourcing charges are custom-quoted based on destination and local vs. India-based Shopman escort. No fixed pricing displayed online.</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="tel:+919811000000" class="btn btn-primary" style="background:#22c55e;border:none;" id="btn-intl-call">📞 Call Concierge</a>
+            <a href="https://wa.me/919811000000?text=Hi%20BazarChalo%2C%20I%20want%20to%20plan%20an%20International%20or%20Industrial%20Shopping%20Tour" target="_blank" rel="noopener" class="btn btn-outline" style="background:#fff;color:#0f172a;border:none;" id="btn-intl-wa">💬 WhatsApp Request</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Family Tour, Unlisted Market Coverage & Vehicle Cost Estimator -->
     <section class="section" id="tour-section">
       <div class="tour-split">
@@ -1278,6 +1304,7 @@
           </div>
         </div>
         <div class="cl-items-list" id="cl-items-list"></div>
+        <div id="cl-matched-vendors" style="margin-top:12px;padding:10px 12px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;font-size:12.5px;"></div>
         <div class="estimator-banner" style="margin-top: 14px; flex-wrap: wrap; gap: 12px;">
           <div style="display: flex; flex-direction: column; gap: 4px;">
             <strong id="cl-delivery-label" style="font-size: 13.5px;"></strong>
@@ -2289,6 +2316,18 @@
       }
       renderChecklistItems();
       document.getElementById("checklist-modal").classList.add("open");
+      const mvBox = document.getElementById("cl-matched-vendors");
+      if (mvBox) {
+        mvBox.innerHTML = currentLang === "hi" ? "संबंधित वेंडर लोड हो रहे हैं..." : "Finding verified vendors...";
+        fetch(`/api/v4/match-vendors?slug=${encodeURIComponent(slug)}`).then((r) => r.json()).then((mvs) => {
+          if (!mvs || !mvs.length) {
+            mvBox.innerHTML = currentLang === "hi" ? "📍 इस श्रेणी के सभी सत्यापित वेंडर नीचे डायरेक्टरी में उपलब्ध हैं।" : "📍 Verified vendors for this checklist are available in the directory below.";
+          } else {
+            mvBox.innerHTML = `<strong>${currentLang === "hi" ? "सत्यापित वेंडर मिलान:" : "Matched Verified Vendors:"}</strong> ` +
+              mvs.map((v) => `<button type="button" onclick="closeChecklistModal();openStorefront(${v.id});" style="margin:3px 4px;padding:3px 10px;border-radius:999px;border:1px solid #0ea5e9;background:#fff;color:#0284c7;font-weight:700;cursor:pointer;">🏪 ${escapeHtml(v.name)} (${escapeHtml(v.city || "India")})</button>`).join("");
+          }
+        }).catch(() => { mvBox.innerHTML = ""; });
+      }
     }
 
     function toggleVariantItem(label, checked) {
@@ -2451,6 +2490,33 @@
       applyTranslations();
       loadOccasionsAndPurposes();
       resetSlideTimer();
+      initVendorMap();
+      fetch("/api/seo").then((r) => r.json()).then((seo) => {
+        if (seo && seo.meta_title) document.title = seo.meta_title;
+        if (seo && seo.whatsapp_number) {
+          const clean = seo.whatsapp_number.replace(/[^0-9]/g, "");
+          const wa = document.getElementById("btn-intl-wa");
+          const call = document.getElementById("btn-intl-call");
+          if (wa && clean) wa.href = `https://wa.me/${clean}?text=Hi%20BazarChalo%2C%20I%20want%20to%20plan%20an%20International%20or%20Industrial%20Shopping%20Tour`;
+          if (call && clean) call.href = `tel:+${clean}`;
+        }
+      }).catch(() => {});
+    }
+
+    async function initVendorMap() {
+      const el = document.getElementById("bazar-map");
+      if (!el || typeof L === "undefined") return;
+      try {
+        const pts = await fetch("/api/v4/map-data").then((r) => r.json());
+        const map = L.map("bazar-map").setView([28.6139, 77.2090], 5);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "© OpenStreetMap"
+        }).addTo(map);
+        (pts || []).forEach((p) => {
+          L.marker([p.lat, p.lng]).addTo(map)
+            .bindPopup(`<strong>${escapeHtml(p.name)}</strong><br/>${escapeHtml(p.city)} • ${p.distance_km} km<br/><button onclick="openStorefront(${p.id})" style="margin-top:4px;padding:3px 8px;background:#0ea5e9;color:#fff;border:none;border-radius:6px;cursor:pointer;">Open Storefront</button>`);
+        });
+      } catch (e) {}
     }
     boot();
   </script>

@@ -465,6 +465,16 @@
             <tbody>${(data.products || []).map((p) => `<tr><td>${p.sku}</td><td>${p.title}</td><td>₹${p.price_inr}</td><td>₹${p.sale_price_inr || p.price_inr}</td></tr>`).join("")}</tbody></table>
           </div>
           <div class="card"><h2>${t.ordersH}</h2>${ordersTableHtml(data.orders, "vendor")}</div>
+          <div class="card" id="vendor-checklist-card">
+            <h2>Occasion &amp; Setup Item Checklist Mapping</h2>
+            <p style="font-size:13px;color:#64748b;margin-bottom:10px;">Select an Occasion or Business Setup and tick the items your shop supplies so buyers find you automatically.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+              <select id="vm-event-sel" onchange="loadVendorEventItems()" style="padding:8px 12px;border-radius:8px;border:1px solid #cbd5e1;min-width:240px;"></select>
+              <button type="button" class="btn btn-primary" onclick="saveVendorChecklistMap()">Save Supplied Items</button>
+              <span id="vm-msg" class="msg"></span>
+            </div>
+            <div id="vm-items-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;max-height:260px;overflow-y:auto;"></div>
+          </div>
         `;
       } else {
         const ms = (data.messaging && data.messaging.settings) || {};
@@ -502,6 +512,20 @@
           </div>
 
           <div class="card"><h2>${t.ordersH}</h2>${ordersTableHtml(data.orders, "super_admin")}</div>
+          <div class="card" id="seo-admin-card">
+            <h2>SEO, Google Analytics &amp; WhatsApp Desk Settings</h2>
+            <form onsubmit="event.preventDefault(); saveSeoAdmin();">
+              <div class="form-grid">
+                <div class="form-group"><label>Meta Title</label><input id="seo-title" /></div>
+                <div class="form-group"><label>Google Analytics ID (G-XXXX)</label><input id="seo-ga" placeholder="G-XXXXXXXXXX" /></div>
+                <div class="form-group"><label>Meta Description</label><input id="seo-desc" /></div>
+                <div class="form-group"><label>Meta Keywords</label><input id="seo-kw" /></div>
+                <div class="form-group"><label>Concierge WhatsApp / Phone</label><input id="seo-wa" placeholder="+91-98110-00000" /></div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="margin-top:10px;">Save SEO &amp; Analytics</button>
+              <span id="seo-msg" class="msg" style="margin-left:10px;"></span>
+            </form>
+          </div>
           <div class="card"><h2>${t.outboxH}</h2>
             <table><thead><tr><th>Template</th><th>Channel</th><th>Recipient</th><th>Status</th><th>Rendered Body</th></tr></thead>
             <tbody>${outbox.map((o) => `<tr><td>${o.template_key}</td><td>${o.channel}</td><td>${o.recipient}</td><td>${o.delivery_status}</td><td>${o.rendered_body}</td></tr>`).join("")}</tbody></table>
@@ -512,6 +536,72 @@
       v3Wrap.id = "v3-user-panels";
       root.appendChild(v3Wrap);
       loadV3DashboardPanels();
+      if (data.role === "vendor") initVendorChecklistMap();
+      if (data.role === "super_admin") initSeoAdmin();
+    }
+
+    let vmSupplied = new Set();
+    async function initVendorChecklistMap() {
+      const [evs, mapped] = await Promise.all([
+        fetch(`/api/v4/events?lang=${lang}`).then((r) => r.json()),
+        fetch("/api/vendor/checklist-map").then((r) => (r.ok ? r.json() : [])),
+      ]);
+      vmSupplied = new Set((mapped || []).map((m) => `${m.event_slug}::${m.item_name}`));
+      const sel = document.getElementById("vm-event-sel");
+      if (!sel) return;
+      sel.innerHTML = (evs || []).map((e) => `<option value="${e.slug}">${e.icon || ""} ${e.name}</option>`).join("");
+      loadVendorEventItems();
+    }
+    async function loadVendorEventItems() {
+      const sel = document.getElementById("vm-event-sel");
+      const grid = document.getElementById("vm-items-grid");
+      if (!sel || !grid || !sel.value) return;
+      const tree = await fetch(`/api/occasion-items?slug=${encodeURIComponent(sel.value)}&lang=${lang}`).then((r) => r.json());
+      const items = (tree && tree.items) || [];
+      grid.innerHTML = items.map((it) => {
+        const key = `${sel.value}::${it.name}`;
+        const chk = vmSupplied.has(key);
+        return `<label style="display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid #e2e8f0;border-radius:8px;font-size:12.5px;cursor:pointer;">
+          <input type="checkbox" ${chk ? "checked" : ""} onchange="if(this.checked)vmSupplied.add('${key.replace(/'/g,"\\'")}');else vmSupplied.delete('${key.replace(/'/g,"\\'")}')">
+          <span>${it.name}</span>
+        </label>`;
+      }).join("");
+    }
+    async function saveVendorChecklistMap() {
+      const slug = document.getElementById("vm-event-sel").value;
+      const prefix = slug + "::";
+      const items = Array.from(vmSupplied).filter((k) => k.startsWith(prefix)).map((k) => k.slice(prefix.length));
+      const res = await fetch("/api/vendor/checklist-map", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ event_slug: slug, items }),
+      });
+      const msg = document.getElementById("vm-msg");
+      msg.style.color = res.ok ? "#059669" : "#b91c1c";
+      msg.textContent = res.ok ? `Saved ${items.length} items!` : "Error saving";
+    }
+    async function initSeoAdmin() {
+      const seo = await fetch("/api/seo").then((r) => r.json());
+      if (!seo) return;
+      document.getElementById("seo-title").value = seo.meta_title || "";
+      document.getElementById("seo-desc").value = seo.meta_description || "";
+      document.getElementById("seo-kw").value = seo.meta_keywords || "";
+      document.getElementById("seo-ga").value = seo.ga_measurement_id || "";
+      document.getElementById("seo-wa").value = seo.whatsapp_number || "";
+    }
+    async function saveSeoAdmin() {
+      const res = await fetch("/api/admin/seo", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          meta_title: document.getElementById("seo-title").value,
+          meta_description: document.getElementById("seo-desc").value,
+          meta_keywords: document.getElementById("seo-kw").value,
+          ga_measurement_id: document.getElementById("seo-ga").value,
+          whatsapp_number: document.getElementById("seo-wa").value,
+        }),
+      });
+      const msg = document.getElementById("seo-msg");
+      msg.style.color = res.ok ? "#059669" : "#b91c1c";
+      msg.textContent = res.ok ? "SEO & Analytics saved!" : "Error";
     }
 
     async function loadV3DashboardPanels() {

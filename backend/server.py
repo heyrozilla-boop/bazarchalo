@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from backend import db, v2_services, v3_features, v4_hierarchy
+from backend import db, v2_services, v3_features, v4_hierarchy, v4_features
 
 ADMIN_HTML_PATH = Path(__file__).resolve().parent / "admin.html"
 PUBLIC_HTML_PATH = Path(__file__).resolve().parent / "public.html"
@@ -291,6 +291,22 @@ def dispatch_get(
             return _json_resp(HTTPStatus.OK, cl)
         if path == "/api/reviews":
             return _json_resp(HTTPStatus.OK, v3_features.list_reviews(conn))
+        if path == "/api/v4/map-data":
+            v4_features.ensure_v4_ext_schema(conn)
+            lat = float(qs.get("lat", "28.6139"))
+            lng = float(qs.get("lng", "77.2090"))
+            return _json_resp(HTTPStatus.OK, v4_features.get_map_points(conn, lat, lng))
+        if path == "/api/v4/match-vendors":
+            v4_features.ensure_v4_ext_schema(conn)
+            return _json_resp(HTTPStatus.OK, v4_features.match_vendors_for_event(conn, qs.get("slug", "")))
+        if path == "/api/vendor/checklist-map":
+            if not viewer or not viewer.get("vendor_id"):
+                return _json_resp(HTTPStatus.UNAUTHORIZED, {"error": "Vendor login required"})
+            v4_features.ensure_v4_ext_schema(conn)
+            return _json_resp(HTTPStatus.OK, v4_features.get_vendor_checklist_items(conn, viewer["vendor_id"]))
+        if path == "/api/seo":
+            v4_features.ensure_v4_ext_schema(conn)
+            return _json_resp(HTTPStatus.OK, v4_features.get_seo_settings(conn))
 
         return _json_resp(HTTPStatus.NOT_FOUND, {"error": f"Route not found: {path}"})
 
@@ -537,6 +553,18 @@ def dispatch_post(
                 comment=payload.get("comment", ""),
             )
             return _json_resp(HTTPStatus.CREATED, res)
+        if path == "/api/vendor/checklist-map":
+            if not viewer or not viewer.get("vendor_id"):
+                return _json_resp(HTTPStatus.UNAUTHORIZED, {"error": "Vendor login required"})
+            v4_features.ensure_v4_ext_schema(conn)
+            return _json_resp(HTTPStatus.OK, v4_features.set_vendor_checklist_items(
+                conn, viewer["vendor_id"], payload.get("event_slug", ""), payload.get("items", [])
+            ))
+        if path == "/api/admin/seo":
+            if not viewer or viewer["role"] != "super_admin":
+                return _json_resp(HTTPStatus.FORBIDDEN, {"error": "Super Admin required"})
+            v4_features.ensure_v4_ext_schema(conn)
+            return _json_resp(HTTPStatus.OK, v4_features.update_seo_settings(conn, payload))
 
         return _json_resp(HTTPStatus.NOT_FOUND, {"error": f"Route not found: {path}"})
 
