@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BazarChalo — Guided Shopping & Pan-India Procurement Concierge</title>
+  <title>BazarChalo.com — Personal Shopping Helper for Weddings, Events &amp; Business Setups</title>
+  <meta name="description" content="Get a dedicated human shopping helper (Shopman) for wholesale &amp; retail buying across Delhi-NCR, Pan-India &amp; Global markets. Wedding, Birthday, Restaurant, Factory &amp; Shop setups with complete checklists." />
+  <meta name="keywords" content="BazarChalo, personal shopping helper India, Chandni Chowk bridal shopping guide, wholesale market tour Delhi, restaurant setup checklist, factory procurement helper, wedding shopping assistant" />
+  <meta property="og:title" content="BazarChalo.com — Your Personal Shopping Helper (From Needle to Ship)" />
+  <meta property="og:description" content="Not just a listing site — get real human assistance for bulk, wedding, event &amp; business setup shopping." />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Service","name":"BazarChalo Personal Shopping Assistance","url":"https://bazarchalo.com","description":"Guided in-person &amp; doorstep bulk/retail shopping assistance across India and global wholesale hubs.","areaServed":"IN"}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -892,7 +899,19 @@
         <h2 id="txt-search-title"></h2>
         <span class="pill-badge" id="txt-search-badge"></span>
       </div>
-      <form class="search-box" onsubmit="event.preventDefault(); applyDirectorySearch();">
+      <form class="search-box" style="grid-template-columns: 1fr 1fr 1fr 1.6fr auto;" onsubmit="event.preventDefault(); applyDirectorySearch();">
+        <div class="search-field">
+          <span>🎉</span>
+          <select id="filter-occasion" aria-label="By Occasion" onchange="if(this.value) openOccasionChecklist(this.value, 'occasion');">
+            <option value="">All Occasions</option>
+          </select>
+        </div>
+        <div class="search-field">
+          <span>🏭</span>
+          <select id="filter-purpose" aria-label="By Business Setup" onchange="if(this.value) openOccasionChecklist(this.value, 'purpose');">
+            <option value="">All Business Setups</option>
+          </select>
+        </div>
         <div class="search-field">
           <span>📍</span>
           <select id="filter-section" aria-label="Region">
@@ -907,16 +926,9 @@
           <input type="text" id="filter-q" autocomplete="off" oninput="onSearchInput(this.value)" onfocus="onSearchInput(this.value)" />
           <div class="ac-dropdown" id="ac-dropdown"></div>
         </div>
-        <div class="search-field">
-          <span>📦</span>
-          <select id="filter-mode" aria-label="Buying Mode">
-            <option value=""></option>
-            <option value="retail"></option>
-            <option value="bulk"></option>
-          </select>
-        </div>
         <button type="submit" class="search-submit" id="btn-search-submit"></button>
       </form>
+      <select id="filter-mode" style="display:none;"><option value=""></option><option value="retail"></option><option value="bulk"></option></select>
     </div>
   </section>
 
@@ -989,6 +1001,20 @@
             </div>
           </div>
         </div>
+        <div class="slide">
+          <img src="/assets/tour_vehicle.jpg" alt="Dedicated Human Shopping Helper & Pickup Vehicle" />
+          <div class="slide-overlay">
+            <div class="slide-content">
+              <span class="slide-kicker" id="s5-kicker"></span>
+              <h2 id="s5-title"></h2>
+              <p id="s5-desc"></p>
+              <div class="slide-actions">
+                <a href="#tour-section" class="btn btn-primary" id="s5-cta1"></a>
+                <a href="#occasions-section" class="btn btn-outline" id="s5-cta2"></a>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <button type="button" class="slider-arrow prev" onclick="moveSlide(-1)" aria-label="Previous Slide">‹</button>
         <button type="button" class="slider-arrow next" onclick="moveSlide(1)" aria-label="Next Slide">›</button>
@@ -997,6 +1023,7 @@
           <button type="button" class="slider-dot" onclick="goSlide(1)" aria-label="Slide 2"></button>
           <button type="button" class="slider-dot" onclick="goSlide(2)" aria-label="Slide 3"></button>
           <button type="button" class="slider-dot" onclick="goSlide(3)" aria-label="Slide 4"></button>
+          <button type="button" class="slider-dot" onclick="goSlide(4)" aria-label="Slide 5"></button>
         </div>
       </div>
 
@@ -1006,7 +1033,35 @@
         <div class="stat-card"><div class="stat-icon">📂</div><div><div class="stat-val" id="kpi-cats">158</div><div class="stat-lbl" id="lbl-kpi-cats"></div></div></div>
         <div class="stat-card"><div class="stat-icon">🧩</div><div><div class="stat-val" id="kpi-subs">632</div><div class="stat-lbl" id="lbl-kpi-subs"></div></div></div>
         <div class="stat-card"><div class="stat-icon">🌏</div><div><div class="stat-val" id="kpi-hubs">58</div><div class="stat-lbl" id="lbl-kpi-hubs"></div></div></div>
-        <div class="stat-card"><div class="stat-icon">🛡️</div><div><div class="stat-val">100%</div><div class="stat-lbl" id="lbl-kpi-shopman"></div></div></div>
+        <div class="stat-card"><div class="stat-icon">🤝</div><div><div class="stat-val">1-to-1</div><div class="stat-lbl" id="lbl-kpi-shopman"></div></div></div>
+      </div>
+
+      <!-- Layman-Friendly: Real Human Shopping Assistance (Not Just a Listing Site) -->
+      <div style="margin-top:22px;background:linear-gradient(135deg,#f0f9ff,#ffffff);border:1px solid #bae6fd;border-radius:18px;padding:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+          <div>
+            <span style="background:#0ea5e9;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;" id="txt-how-badge"></span>
+            <h3 style="font-size:21px;font-weight:800;margin-top:6px;color:var(--navy);" id="txt-how-title"></h3>
+          </div>
+          <a href="#tour-section" class="btn btn-primary" id="btn-how-cta"></a>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;">
+          <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;">
+            <div style="font-size:24px;margin-bottom:6px;">1️⃣ 📋</div>
+            <h4 style="font-size:15px;font-weight:800;margin-bottom:4px;" id="how-1-t"></h4>
+            <p style="font-size:13px;color:var(--muted);" id="how-1-d"></p>
+          </div>
+          <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;">
+            <div style="font-size:24px;margin-bottom:6px;">2️⃣ 🤝</div>
+            <h4 style="font-size:15px;font-weight:800;margin-bottom:4px;" id="how-2-t"></h4>
+            <p style="font-size:13px;color:var(--muted);" id="how-2-d"></p>
+          </div>
+          <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;">
+            <div style="font-size:24px;margin-bottom:6px;">3️⃣ 🛡️</div>
+            <h4 style="font-size:15px;font-weight:800;margin-bottom:4px;" id="how-3-t"></h4>
+            <p style="font-size:13px;color:var(--muted);" id="how-3-d"></p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1358,29 +1413,29 @@
   <script>
     const I18N = {
       en: {
-        utilityLeft: "India's Guided Shopping & Pan-India Industrial Concierge • 58 Verified Domestic & Global Hubs",
-        utilTour: "Book Family Tour",
-        utilPlans: "Membership Passes",
-        utilVendor: "Vendor & Client Login",
-        utilAdmin: "Admin Console",
-        tagline: "From Needle to Ship — Your Complete Shopping Concierge",
+        utilityLeft: "Your Personal Human Shopping Helper (Online + In-Person) • 58 Indian & Global Wholesale Markets",
+        utilTour: "Book Shopping Helper",
+        utilPlans: "Helper Plans",
+        utilVendor: "Shop / Client Login",
+        utilAdmin: "Admin",
+        tagline: "From Needle to Ship — Your Personal Shopping Helper",
         navCategories: "Categories",
         navOccasions: "Checklists",
-        navStorefronts: "Storefronts",
-        navAbout: "About",
+        navStorefronts: "Trusted Shops",
+        navAbout: "How We Help",
         navBlog: "Blog",
         navReviews: "Reviews",
         bcHome: "Home",
-        bcCurrent: "Directory, Checklists & Verified Storefronts",
-        loginPortal: "Login / Dashboard",
-        bookHeader: "Hire Shopman",
-        searchTitle: "Search Verified Markets, Virtual Storefronts & Industrial Suppliers",
-        searchBadge: "Free Limited Browse • Paid Pass Unlocks Full Contact & Filters",
-        allRegions: "All 58 Hubs (India + Global)",
-        delhiRegion: "Delhi-NCR Markets (28)",
-        indiaRegion: "Pan-India Industrial (23)",
-        intlRegion: "International Hubs (7)",
-        searchPlaceholder: "Search couture, jewellery, CNC machinery, pharma, vendors...",
+        bcCurrent: "Personal Shopping Helper, Checklists & Trusted Shops",
+        loginPortal: "Login / Account",
+        bookHeader: "Get a Helper",
+        searchTitle: "What Do You Need Help Buying Today? Search by Occasion, Business or Item",
+        searchBadge: "Free Checklists & Browsing • Dedicated Human Helper Available",
+        allRegions: "All Locations (India + Global)",
+        delhiRegion: "Delhi-NCR Markets",
+        indiaRegion: "Pan-India Wholesale Hubs",
+        intlRegion: "International Markets",
+        searchPlaceholder: "Type any item (e.g. Bridal Lehenga, Plates, Spoons, CNC Machine)...",
         allModes: "Retail & Bulk",
         retailMode: "Retail & Bridal",
         bulkMode: "Bulk & Factory",
@@ -1411,17 +1466,33 @@
             kicker: "GRAND WEDDING MANDAPS, EVENTS & FESTIVE BULK",
             title: "Turnkey Celebration Decor, Catering Supplies & Pandal Sourcing",
             desc: "Equip weddings, cultural festivals, and corporate galas with verified wholesalers under single-window receipt tracking.",
-            cta1: "Book Bulk Concierge",
-            cta2: "Browse Vendors",
+            cta1: "Book Bulk Helper",
+            cta2: "Browse Trusted Shops",
+          },
+          {
+            kicker: "REAL HUMAN SHOPPING HELPER • NOT JUST A LISTING SITE",
+            title: "A Dedicated Person Shops With You — Or Buys & Delivers Everything",
+            desc: "Whether it's a family wedding tour in our AC vehicle or setting up a restaurant from spoons to ovens, our human helper handles everything.",
+            cta1: "Book Your Shopping Helper",
+            cta2: "Build Your Checklist",
           },
         ],
-        kpiPillars: "Shopping Pillars",
-        kpiCats: "Master Categories",
+        howBadge: "REAL HUMAN ASSISTANCE • NOT JUST A DIRECTORY",
+        howTitle: "How BazarChalo Helps You Buy (In 3 Simple Steps)",
+        howCta: "Book Your Helper Now",
+        how1T: "1. Pick Your Occasion or Business",
+        how1D: "Choose Wedding, Birthday, Restaurant, Factory or any setup to get a ready-made item checklist.",
+        how2T: "2. Get a Real Human Helper (Shopman)",
+        how2D: "Our trained helper goes shop-to-shop with you in person, OR buys & delivers everything for you.",
+        how3T: "3. Check Quality First, Pay Safely",
+        how3D: "Get direct wholesale rates & official bills. Online payment stays locked until our helper inspects.",
+        kpiPillars: "Main Categories",
+        kpiCats: "Product Groups",
         kpiSubs: "Specializations",
-        kpiHubs: "Global & Indian Hubs",
-        kpiShopman: "Shopman Escrow Verified",
-        catHeading: "Explore by Shopping Category & Industry",
-        catSub: "Select any pillar or specialization to filter verified market showrooms and bulk manufacturers.",
+        kpiHubs: "Indian & Global Markets",
+        kpiShopman: "Personal Human Helper",
+        catHeading: "What Do You Need Help Buying?",
+        catSub: "Pick any category below — our team helps you compare prices, verify quality, and buy directly.",
         quickCats: [
           { icon: "👰", title: "Bridal & Trousseau", sub: "Lehengas & Silk", pillar: "marriage_lifecycle" },
           { icon: "💍", title: "Fine Jewellery", sub: "Kundan & Polki", q: "Jewellery" },
@@ -1449,16 +1520,16 @@
         clBtnSave: "Save Checklist to Dashboard",
         clNeedLogin: "Please sign in from the Dashboard first to save your checklist.",
         clSavedOk: "Checklist saved! View & manage it anytime in your Dashboard.",
-        allPillars: "All Pillars",
+        allPillars: "All Categories",
         subcatLabel: "Sub-Categories:",
-        marketsHeading: "Geographic Market Hubs: Delhi-NCR, Pan-India & International",
-        marketsSub: "Click any market hub to view associated vendors and curated storefronts.",
-        geoAll: "All 58 Hubs",
+        marketsHeading: "Markets Where Our Helpers Take You",
+        marketsSub: "Click any market hub to see trusted wholesalers and shops we work with.",
+        geoAll: "All Markets (58)",
         geoDelhi: "Delhi-NCR (28)",
-        geoIndia: "Pan-India Industrial (23)",
+        geoIndia: "Pan-India Wholesale (23)",
         geoIntl: "International (7)",
-        vendorsHeading: "Verified Vendor Virtual Storefronts",
-        vendorsSub: "Browse product catalogs & discounts online. Direct contact stays protected behind active pass; online checkout unlocks only after Shopman verification.",
+        vendorsHeading: "Trusted Shops & Wholesalers We Take You To",
+        vendorsSub: "Browse catalogs online. When you book a helper, we take you directly to these shops or buy & deliver for you.",
         openStorefront: "Open Virtual Storefront",
         bookVisit: "Book Guided Visit",
         phoneLocked: "Contact phone & exact lane locked — Activate Pass to unlock",
@@ -1569,17 +1640,33 @@
             kicker: "भव्य शादी मंडप, पंडाल और उत्सव थोक आपूर्ति",
             title: "टेंट, डेकोर, लाइटिंग और कैटरिंग सामग्री की संपूर्ण व्यवस्था",
             desc: "शादियों, त्योहारों और कॉर्पोरेट आयोजनों के लिए डिजिटल बिल ट्रैकिंग के साथ सत्यापित थोक सप्लायर से ख़रीदें।",
-            cta1: "बल्क कॉन्शियर्ज बुक करें",
-            cta2: "वेंडर देखें",
+            cta1: "बल्क हेल्पर बुक करें",
+            cta2: "दुकानें देखें",
+          },
+          {
+            kicker: "असली शॉपिंग हेल्पर • केवल लिस्टिंग वेबसाइट नहीं",
+            title: "एक समर्पित व्यक्ति आपके साथ चलता है — या ख़ुद खरीदकर पहुँचाता है",
+            desc: "चाहे परिवार की शादी की ख़रीदारी हो या रेस्टोरेंट का पूरा सामान (चम्मच से ओवन तक), हमारा हेल्पर हर कदम पर आपके साथ रहता है।",
+            cta1: "अपना शॉपिंग हेल्पर बुक करें",
+            cta2: "चेकलिस्ट बनाएँ",
           },
         ],
-        kpiPillars: "मुख्य स्तंभ",
-        kpiCats: "प्रमुख श्रेणियाँ",
-        kpiSubs: "विशेष उप-श्रेणियाँ",
-        kpiHubs: "भारतीय व वैश्विक हब",
-        kpiShopman: "शॉपमैन एस्क्रो सत्यापित",
-        catHeading: "श्रेणी और उद्योग के अनुसार बाज़ार खोजें",
-        catSub: "संबंधित शोरूम, थोक विक्रेता और सप्लायर देखने के लिए किसी भी स्तंभ या श्रेणी पर क्लिक करें।",
+        howBadge: "असली इंसानी मदद • केवल लिस्टिंग नहीं",
+        howTitle: "BazarChalo आपकी ख़रीदारी कैसे आसान बनाता है (3 आसान कदम)",
+        howCta: "अभी हेल्पर बुक करें",
+        how1T: "1. अपना अवसर या बिज़नेस चुनें",
+        how1D: "शादी, जन्मदिन, रेस्टोरेंट या फ़ैक्ट्री चुनें और पहले से तैयार सामान की पूरी लिस्ट देखें।",
+        how2T: "2. पर्सनल शॉपिंग हेल्पर पाएँ",
+        how2D: "हमारा अनुभवी हेल्पर आपके साथ दुकान-दुकान चलता है, या आपकी ओर से सारा सामान खरीदकर पहुँचाता है।",
+        how3T: "3. पहले जाँचें, फिर सुरक्षित भुगतान करें",
+        how3D: "सीधे थोक भाव और पक्का बिल पाएँ। बिना हमारे हेल्पर की जाँच के ऑनलाइन पेमेंट लॉक रहता है।",
+        kpiPillars: "मुख्य श्रेणियाँ",
+        kpiCats: "उत्पाद समूह",
+        kpiSubs: "विशेषज्ञताएँ",
+        kpiHubs: "भारतीय व वैश्विक बाज़ार",
+        kpiShopman: "पर्सनल ह्यूमन हेल्पर",
+        catHeading: "आपको क्या ख़रीदने में मदद चाहिए?",
+        catSub: "नीचे कोई भी श्रेणी चुनें — हमारी टीम सही दाम, क्वालिटी जाँच और सीधी ख़रीदारी में आपकी मदद करती है।",
         quickCats: [
           { icon: "👰", title: "दुल्हन व शादी परिधान", sub: "लहंगा और सिल्क", pillar: "marriage_lifecycle" },
           { icon: "💍", title: "आभूषण व कुंदन", sub: "हॉलमार्क सोना", q: "Jewellery" },
@@ -1607,16 +1694,16 @@
         clBtnSave: "चेकलिस्ट डैशबोर्ड में सेव करें",
         clNeedLogin: "चेकलिस्ट सेव करने के लिए कृपया पहले डैशबोर्ड से लॉगिन करें।",
         clSavedOk: "चेकलिस्ट सेव हो गई! अब आप इसे अपने डैशबोर्ड में कभी भी देख सकते हैं।",
-        allPillars: "सभी स्तंभ",
+        allPillars: "सभी श्रेणियाँ",
         subcatLabel: "उप-श्रेणियाँ:",
-        marketsHeading: "भौगोलिक बाज़ार हब: दिल्ली-एनसीआर, पैन-इंडिया और अंतरराष्ट्रीय",
-        marketsSub: "सत्यापित दुकानें और वर्चुअल स्टोरफ्रंट देखने के लिए कोई भी हब चुनें।",
-        geoAll: "सभी 58 हब",
+        marketsHeading: "बाज़ार जहाँ हमारे हेल्पर आपको ले जाते हैं",
+        marketsSub: "भरोसेमंद थोक विक्रेता और शोरूम देखने के लिए कोई भी बाज़ार चुनें।",
+        geoAll: "सभी बाज़ार (58)",
         geoDelhi: "दिल्ली-एनसीआर (28)",
-        geoIndia: "पैन-इंडिया इंडस्ट्रियल (23)",
+        geoIndia: "पैन-इंडिया थोक (23)",
         geoIntl: "अंतरराष्ट्रीय (7)",
-        vendorsHeading: "सत्यापित वेंडर वर्चुअल स्टोरफ्रंट",
-        vendorsSub: "ऑनलाइन उत्पाद और छूट देखें। संपर्क नंबर सक्रिय पास से सुरक्षित हैं और ऑनलाइन भुगतान शॉपमैन की स्वीकृति के बाद ही खुलता है।",
+        vendorsHeading: "भरोसेमंद दुकानें और थोक बाज़ार जहाँ हम आपको ले जाते हैं",
+        vendorsSub: "ऑनलाइन सामान देखें। हेल्पर बुक करने पर हम आपको सीधे इन दुकानों पर ले जाते हैं या आपके लिए खरीदकर पहुँचाते हैं।",
         openStorefront: "वर्चुअल स्टोरफ्रंट खोलें",
         bookVisit: "गाइडेड विज़िट बुक करें",
         phoneLocked: "फ़ोन और सटीक पता लॉक है — अनलॉक करने के लिए पास सक्रिय करें",
@@ -1641,7 +1728,7 @@
         estTitle: "अनुमानित कॉन्शियर्ज व वाहन शुल्क",
         estNote: "इसमें शॉपमैन मार्गदर्शन, रूट प्लानिंग और रसीद वॉल्ट शामिल है",
         submitTour: "टूर अनुरोध सबमिट करें",
-        plansHeading: "पारदर्शी सदस्यता प्लान",
+        plansHeading: "हमारी पर्सनल शॉपिंग सहायता योजनाएँ",
         plansSub: "मेहमान के रूप में सीमित मुफ़्त प्रीव्यू देखें या पूर्ण संपर्क व उन्नत फ़िल्टर के लिए पास सक्रिय करें।",
         pl0Badge: "मुफ़्त प्रीव्यू",
         pl0Title: "गेस्ट एक्सप्लोरर",
@@ -1713,6 +1800,12 @@
         "lbl-kpi-subs": t.kpiSubs,
         "lbl-kpi-hubs": t.kpiHubs,
         "lbl-kpi-shopman": t.kpiShopman,
+        "txt-how-badge": t.howBadge,
+        "txt-how-title": t.howTitle,
+        "btn-how-cta": t.howCta,
+        "how-1-t": t.how1T, "how-1-d": t.how1D,
+        "how-2-t": t.how2T, "how-2-d": t.how2D,
+        "how-3-t": t.how3T, "how-3-d": t.how3D,
         "txt-cat-heading": t.catHeading,
         "txt-cat-sub": t.catSub,
         "txt-subcat-label": t.subcatLabel,
@@ -2244,6 +2337,16 @@
       v3Segments = Array.isArray(segs) ? segs : [];
       v3Occasions = Array.isArray(occ) ? occ : [];
       v3Purposes = Array.isArray(pur) ? pur : [];
+      const fOcc = document.getElementById("filter-occasion");
+      if (fOcc) {
+        const lbl = currentLang === "hi" ? "सभी अवसर व इवेंट" : "All Occasions & Events";
+        fOcc.innerHTML = `<option value="">${lbl}</option>` + v3Occasions.map((o) => `<option value="${escapeHtml(o.slug)}">${o.icon || ""} ${escapeHtml(o.name)}</option>`).join("");
+      }
+      const fPur = document.getElementById("filter-purpose");
+      if (fPur) {
+        const lbl = currentLang === "hi" ? "सभी बिज़नेस सेटअप" : "All Business Setups";
+        fPur.innerHTML = `<option value="">${lbl}</option>` + v3Purposes.map((p) => `<option value="${escapeHtml(p.slug)}">${p.icon || ""} ${escapeHtml(p.name)}</option>`).join("");
+      }
       renderSegmentTabs();
       renderOccGrid();
     }
