@@ -80,6 +80,7 @@ SEGMENTS_SEED = [
     ("festivals_society", "Festivals, Puja & Society", "त्योहार, पूजा व समाज", "🪔", 2),
     ("groups_corporate", "Groups, Kitty Party & Corporate", "ग्रुप, किटी पार्टी व कॉर्पोरेट", "🏢", 3),
     ("b2b_setups", "Business, Shop, School, Hospital & Industry", "दुकान, स्कूल, हॉस्पिटल व फ़ैक्ट्री सेटअप", "🏭", 4),
+    ("market_visits", "Market Visits, Factory Audits & Global Tours", "मार्केट विज़िट, फ़ैक्ट्री व ग्लोबल टूर", "🚐", 5),
 ]
 
 EVENT_TO_SEGMENT = {
@@ -201,8 +202,11 @@ def ensure_v4_schema_and_seed(conn: sqlite3.Connection) -> None:
     """Create 5-level SQLite hierarchy tables and seed if empty."""
     conn.executescript(V4_SCHEMA)
     if conn.execute("SELECT COUNT(*) FROM segments").fetchone()[0] > 0:
-        from backend import mega_salon_expand
+        from backend import mega_salon_expand, mega_150_businesses, mega_100_occasions
         mega_salon_expand.upgrade_salon_in_db(conn)
+        _ensure_visits_segment(conn)
+        mega_150_businesses.seed_150_businesses_in_db(conn)
+        mega_100_occasions.seed_100_occasions_in_db(conn)
         return
 
     seg_ids = {}
@@ -284,6 +288,11 @@ def ensure_v4_schema_and_seed(conn: sqlite3.Connection) -> None:
                         (sub_id, ev_id, nm, nm, i_idx),
                     )
     conn.commit()
+    from backend import mega_salon_expand, mega_150_businesses, mega_100_occasions
+    mega_salon_expand.upgrade_salon_in_db(conn)
+    _ensure_visits_segment(conn)
+    mega_150_businesses.seed_150_businesses_in_db(conn)
+    mega_100_occasions.seed_100_occasions_in_db(conn)
 
 def get_hierarchy_stats(conn: sqlite3.Connection):
     return {
@@ -371,3 +380,46 @@ def sql_autocomplete(conn: sqlite3.Connection, query: str, lang: str = "en", lim
             seen.add(r[0])
             out.append({"label": r[0], "type": r[1], "context": r[2], "icon": r[3], "slug": r[4]})
     return out[:limit]
+
+VISIT_TYPES = [
+    ("visit_delhi_bridal", "Delhi-NCR Bridal & Chandni Chowk Visit", "दिल्ली-एनसीआर शादी व चाँदनी चौक विज़िट", "👰"),
+    ("visit_sadar_wholesale", "Sadar Bazar & Wholesale Lanes Visit", "सदर बाज़ार व थोक गली विज़िट", "🛍️"),
+    ("visit_luxury_south_ex", "South Ex, Mehrauli & Designer Visit", "साउथ एक्स व डिज़ाइनर शोरूम विज़िट", "✨"),
+    ("visit_furniture_kirti", "Kirti Nagar Furniture & Interior Visit", "कीर्ति नगर फ़र्नीचर व इंटीरियर विज़िट", "🛋️"),
+    ("visit_electrical_bhagirath", "Bhagirath Palace Lights & Chawri Bazar Visit", "भागीरथ पैलेस लाइट व चावड़ी बाज़ार विज़िट", "💡"),
+    ("visit_pan_india_factory", "Pan-India Factory & Machinery Visit", "पैन-इंडिया फ़ैक्ट्री व मशीनरी विज़िट", "🏭"),
+    ("visit_surat_textile", "Surat Textile, Saree & Diamond Hub Visit", "सूरत कपड़ा, साड़ी व डायमंड हब विज़िट", "💎"),
+    ("visit_moradabad_jaipur", "Moradabad Brass & Jaipur Craft Visit", "मुरादाबाद पीतल व जयपुर हैंडीक्राफ्ट विज़िट", "🏺"),
+    ("visit_intl_china", "China (Guangzhou / Yiwu) Sourcing Visit", "चीन (गुआंगझोउ / ईवू) सोर्सिंग विज़िट", "🚢"),
+    ("visit_intl_dubai_milan", "Dubai, Milan & Bangkok Luxury Tour", "दुबई, मिलान व बैंकॉक लग्ज़री टूर", "✈️"),
+    ("visit_unlisted_hidden", "Unlisted Secret Wholesale Shops Visit", "अनलिस्टेड गुप्त थोक दुकान विज़िट", "🕵️"),
+    ("visit_video_proxy", "Live Video-Call Proxy Shopping Visit", "लाइव वीडियो-कॉल प्रॉक्सी शॉपिंग विज़िट", "📱"),
+]
+
+def _ensure_visits_segment(conn: sqlite3.Connection) -> None:
+    seg = conn.execute("SELECT id FROM segments WHERE slug = 'market_visits'").fetchone()
+    if not seg:
+        conn.execute("INSERT INTO segments (slug, name_en, name_hi, icon, sort_order) VALUES ('market_visits', 'Market Visits, Factory Audits & Global Tours', 'मार्केट विज़िट, फ़ैक्ट्री व ग्लोबल टूर', '🚐', 5)")
+        seg_id = conn.execute("SELECT last_insert_rowid()").fetchone()[0]
+    else:
+        seg_id = seg[0]
+    existing = {r[0] for r in conn.execute("SELECT slug FROM occ_events").fetchall()}
+    for idx, (slug, en, hi, icon) in enumerate(VISIT_TYPES, 1):
+        if slug in existing:
+            continue
+        conn.execute("INSERT INTO occ_events (segment_id, slug, event_type, name_en, name_hi, icon, filters_json, sort_order) VALUES (?, ?, 'visit', ?, ?, ?, '{}', ?)",
+                     (seg_id, slug, en, hi, icon, 500 + idx))
+        ev_id = conn.execute("SELECT last_insert_rowid()").fetchone()[0]
+        conn.execute("INSERT INTO occ_categories (event_id, slug, name_en, name_hi, icon, sort_order) VALUES (?, ?, '1. Guided Visit & Helper Inclusion', '1. गाइडेड विज़िट व शॉपिंग हेल्पर सुविधाएँ', '🤝', 1)", (ev_id, f"{slug}_c1"))
+        c1 = conn.execute("SELECT last_insert_rowid()").fetchone()[0]
+        conn.execute("INSERT INTO occ_subcategories (category_id, slug, name_en, name_hi, sort_order) VALUES (?, ?, 'Visit Services', 'विज़िट सेवाएँ', 1)", (c1, f"{slug}_s1"))
+        s1 = conn.execute("SELECT last_insert_rowid()").fetchone()[0]
+        for i_idx, (ien, ihi) in enumerate([
+            ("Dedicated Human Shopping Helper (Shopman)", "समर्पित पर्सनल शॉपिंग हेल्पर (शॉपमैन)"),
+            ("Direct Wholesale Price Negotiation", "सीधे थोक भाव पर पक्का मोलभाव"),
+            ("Pickup & Drop Vehicle (Sedan / SUV / Tempo)", "पिकअप व ड्रॉप गाड़ी (सेडान / SUV / टेम्पो)"),
+            ("Unlisted Hidden Wholesale Lanes Access", "अनलिस्टेड गुप्त थोक गलियों तक पहुँच"),
+            ("Official Bill Verification & Digital Vault", "पक्के बिल की जाँच व डिजिटल वॉल्ट"),
+        ], 1):
+            conn.execute("INSERT INTO occ_items (subcategory_id, event_id, name_en, name_hi, sort_order) VALUES (?, ?, ?, ?, ?)", (s1, ev_id, ien, ihi, i_idx))
+    conn.commit()
