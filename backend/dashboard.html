@@ -12,8 +12,10 @@
       --ok: #059669; --ok-bg: #ecfdf5; --warn: #b45309; --warn-bg: #fffbeb;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; max-width: 100%; -webkit-text-size-adjust: 100%; }
     body { font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif; background: var(--bg); color: var(--navy); line-height: 1.5; }
-    button, input, select, textarea { font: inherit; }
+    button, input, select, textarea { font: inherit; -webkit-appearance: none; max-width: 100%; }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     header {
       background: #ffffff; border-bottom: 1px solid var(--border); padding: 12px 24px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
@@ -63,7 +65,13 @@
     .stat-tile strong { display: block; font-size: 24px; color: var(--sky); }
     .stat-tile span { font-size: 12px; color: var(--slate); font-weight: 600; }
     .msg { font-size: 13px; font-weight: 700; margin-top: 8px; }
-    @media (max-width: 900px) { .grid-2, .grid-4, .form-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) {
+      .grid-2, .grid-4, .form-grid { grid-template-columns: 1fr; }
+      header { padding: 12px 14px; }
+      main { padding: 0 12px; margin: 14px auto; }
+      .card { padding: 14px; }
+      .btn { min-height: 40px; }
+    }
   </style>
 </head>
 <body>
@@ -386,7 +394,7 @@
     function ordersTableHtml(orders, role) {
       const t = TXT[lang];
       if (!orders || !orders.length) return `<p style="font-size:13px;color:var(--muted);">No storefront orders yet.</p>`;
-      return `<table>
+      return `<div class="table-wrap"><table>
         <thead><tr><th>ID</th><th>Vendor</th><th>Customer</th><th>Net ₹</th><th>Status</th><th>Action</th></tr></thead>
         <tbody>
           ${orders.map((o) => {
@@ -402,15 +410,15 @@
             return `<tr><td>#${o.id}</td><td>${o.vendor_name}</td><td>${o.customer_name}</td><td>₹${o.total_net_inr}</td><td>${badge}</td><td>${action}</td></tr>`;
           }).join("")}
         </tbody>
-      </table>`;
+      </table></div>`;
     }
 
     function billsTableHtml(bills) {
       if (!bills || !bills.length) return `<p style="font-size:13px;color:var(--muted);">No uploaded bills yet.</p>`;
-      return `<table>
+      return `<div class="table-wrap"><table>
         <thead><tr><th>Bill #</th><th>File</th><th>Amount ₹</th><th>Uploaded By</th><th>Download</th></tr></thead>
         <tbody>${bills.map((b) => `<tr><td>${b.bill_number || "-"}</td><td>${b.original_filename}</td><td>₹${b.amount_inr || 0}</td><td>${b.uploaded_by_name}</td><td><a class="btn btn-outline" href="/api/bills/${b.id}/download">Download</a></td></tr>`).join("")}</tbody>
-      </table>`;
+      </table></div>`;
     }
 
     function renderDashboard(data) {
@@ -443,8 +451,8 @@
         root.innerHTML = `
           <div class="card"><h2>${t.ordersH}</h2>${ordersTableHtml(data.orders, "shop_manager")}</div>
           <div class="card"><h2>${t.visitsH}</h2>
-            <table><thead><tr><th>Req #</th><th>Customer</th><th>Pickup → Drop</th><th>Vehicle</th><th>Status</th></tr></thead>
-            <tbody>${(data.assigned_requests || []).map((r) => `<tr><td>#${r.id}</td><td>${r.customer_name} (${r.customer_phone})</td><td>${r.pickup_location || "-"} → ${r.drop_location || "-"}</td><td>${r.vehicle_required}</td><td>${r.status}</td></tr>`).join("")}</tbody></table>
+            <div class="table-wrap"><table><thead><tr><th>Req #</th><th>Customer</th><th>Pickup → Drop</th><th>Vehicle</th><th>Status</th></tr></thead>
+            <tbody>${(data.assigned_requests || []).map((r) => `<tr><td>#${r.id}</td><td>${r.customer_name} (${r.customer_phone})</td><td>${r.pickup_location || "-"} → ${r.drop_location || "-"}</td><td>${r.vehicle_required}</td><td>${r.status}</td></tr>`).join("")}</tbody></table></div>
           </div>
           <div class="card"><h2>${t.billsH}</h2>${billsTableHtml(data.bills)}</div>
         `;
@@ -461,8 +469,8 @@
               </div>
               <button type="submit" class="btn btn-primary" style="margin-top:10px;">Add Storefront SKU</button>
             </form>
-            <table><thead><tr><th>SKU</th><th>Title</th><th>MRP</th><th>Sale</th></tr></thead>
-            <tbody>${(data.products || []).map((p) => `<tr><td>${p.sku}</td><td>${p.title}</td><td>₹${p.price_inr}</td><td>₹${p.sale_price_inr || p.price_inr}</td></tr>`).join("")}</tbody></table>
+            <div class="table-wrap"><table><thead><tr><th>SKU</th><th>Title</th><th>MRP</th><th>Sale</th></tr></thead>
+            <tbody>${(data.products || []).map((p) => `<tr><td>${p.sku}</td><td>${p.title}</td><td>₹${p.price_inr}</td><td>₹${p.sale_price_inr || p.price_inr}</td></tr>`).join("")}</tbody></table></div>
           </div>
           <div class="card"><h2>${t.ordersH}</h2>${ordersTableHtml(data.orders, "vendor")}</div>
           <div class="card" id="vendor-checklist-card">
@@ -498,7 +506,7 @@
                 <div class="form-group"><label>WhatsApp Business API</label><select id="ms-wa-prov"><option value="none" ${ms.whatsapp_provider==="none"?"selected":""}>Not Configured</option><option value="meta_cloud" ${ms.whatsapp_provider==="meta_cloud"?"selected":""}>Meta WhatsApp Cloud API</option><option value="interakt" ${ms.whatsapp_provider==="interakt"?"selected":""}>Interakt</option><option value="gupshup" ${ms.whatsapp_provider==="gupshup"?"selected":""}>Gupshup</option></select></div>
                 <div class="form-group"><label>WhatsApp Token</label><input id="ms-wa-tok" value="${ms.whatsapp_api_token || ""}" /></div>
                 <div class="form-group"><label>Transactional Email Provider</label><select id="ms-em-prov"><option value="none" ${ms.email_provider==="none"?"selected":""}>Not Configured</option><option value="resend" ${ms.email_provider==="resend"?"selected":""}>Resend</option><option value="ses" ${ms.email_provider==="ses"?"selected":""}>AWS SES</option><option value="smtp" ${ms.email_provider==="smtp"?"selected":""}>Custom SMTP</option></select></div>
-                <div class="form-group"><label>From Email</label><input id="ms-em-from" value="${ms.from_email || "concierge@bazarchalo.com"}" /></div>
+                <div class="form-group"><label>From Email</label><input id="ms-em-from" value="${ms.from_email || "shopman@bazarchalo.com"}" /></div>
               </div>
               <button type="submit" class="btn btn-primary" style="margin-top:10px;">${t.saveSettings}</button>
               <span id="ms-msg" class="msg" style="margin-left:10px;"></span>
