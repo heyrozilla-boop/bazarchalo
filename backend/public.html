@@ -912,15 +912,25 @@
         <h2 id="txt-search-title"></h2>
         <span class="pill-badge" id="txt-search-badge"></span>
       </div>
-      <!-- Clean Justdial/Google-Style Master Search Bar -->
-      <form class="search-box" style="grid-template-columns: 1fr auto auto; max-width: 980px; margin: 0 auto;" onsubmit="event.preventDefault(); runEnterpriseSearch();">
+      <!-- Clean Justdial-Style Master Search Bar (Location + Search + Action) -->
+      <form class="search-box" style="grid-template-columns: 200px 1fr auto auto; max-width: 1020px; margin: 0 auto; border: 2px solid #0284c7; border-radius: 14px; overflow: visible; box-shadow: 0 10px 28px rgba(2,132,199,.12); background: #fff;" onsubmit="event.preventDefault(); runEnterpriseSearch();">
+        <div class="search-field" style="border-right:1px solid var(--border); padding: 12px 14px; background:#f8fafc; border-radius: 12px 0 0 12px;">
+          <span style="font-size:16px;">📍</span>
+          <select id="jd-city-select" onchange="document.getElementById('filter-section').value=this.value; filterByGeo(this.value);" style="border:0;background:transparent;font-weight:700;font-size:13.5px;color:var(--navy);width:100%;outline:none;">
+            <option value="">All India &amp; Global</option>
+            <option value="delhi_only">Delhi Markets</option>
+            <option value="ncr_only">NCR (Noida/GGN)</option>
+            <option value="pan_india">Pan-India Hubs</option>
+            <option value="international">International Tours</option>
+          </select>
+        </div>
         <div class="search-field search-field-ac" style="border-right:1px solid var(--border); padding: 13px 16px;">
           <span style="font-size:18px;">🔍</span>
           <input type="text" id="filter-q" autocomplete="off" oninput="onSearchInput(this.value)" onfocus="onSearchInput(this.value)" style="font-size:15px;" />
           <div class="ac-dropdown" id="ac-dropdown"></div>
         </div>
         <button type="button" onclick="toggleAdvSearch()" style="border:0;background:#f1f5f9;color:var(--navy);padding:0 18px;font-weight:700;font-size:13.5px;cursor:pointer;border-right:1px solid var(--border);" id="btn-adv-toggle">⚙️ Filters</button>
-        <button type="submit" class="search-submit" id="btn-search-submit" style="padding: 0 28px;"></button>
+        <button type="submit" class="search-submit" id="btn-search-submit" style="padding: 0 28px; background: #ff6b00; color: #fff; font-weight: 800; border-radius: 0 12px 12px 0;"></button>
       </form>
 
       <!-- Separate Search Mode Tabs -->
@@ -1189,7 +1199,8 @@
           <button type="button" class="tab-btn" id="btn-tab-pur" onclick="switchOccTab('purposes')"></button>
         </div>
       </div>
-      <div class="tab-row" id="segment-tabs" style="margin-top:12px;margin-bottom:4px;"></div>
+      <div id="segment-tabs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px;margin-bottom:16px;"></div>
+      <div id="occ-active-header" style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 12px;padding:10px 14px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;font-weight:800;color:var(--navy);"></div>
       <div class="occ-grid" id="occ-grid"></div>
     </section>
 
@@ -1201,11 +1212,12 @@
           <p id="txt-markets-sub"></p>
         </div>
       </div>
-      <div class="tab-row" id="geo-tabs">
-        <button type="button" class="tab-btn active" onclick="filterByGeo('')" id="geo-tab-all"></button>
-        <button type="button" class="tab-btn" onclick="filterByGeo('delhi_ncr')" id="geo-tab-delhi"></button>
-        <button type="button" class="tab-btn" onclick="filterByGeo('pan_india')" id="geo-tab-india"></button>
-        <button type="button" class="tab-btn" onclick="filterByGeo('international')" id="geo-tab-intl"></button>
+      <div id="geo-tabs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:12px;margin-bottom:16px;">
+        <button type="button" class="tab-btn active" onclick="filterByGeo('')" id="geo-tab-all" style="padding:12px 14px;border-radius:12px;text-align:left;"></button>
+        <button type="button" class="tab-btn" onclick="filterByGeo('delhi_only')" id="geo-tab-delhi" style="padding:12px 14px;border-radius:12px;text-align:left;"></button>
+        <button type="button" class="tab-btn" onclick="filterByGeo('ncr_only')" id="geo-tab-ncr" style="padding:12px 14px;border-radius:12px;text-align:left;"></button>
+        <button type="button" class="tab-btn" onclick="filterByGeo('pan_india')" id="geo-tab-india" style="padding:12px 14px;border-radius:12px;text-align:left;"></button>
+        <button type="button" class="tab-btn" onclick="filterByGeo('international')" id="geo-tab-intl" style="padding:12px 14px;border-radius:12px;text-align:left;"></button>
       </div>
       <div class="hub-chips" id="hub-chips"></div>
     </section>
@@ -1579,10 +1591,11 @@
         subcatLabel: "Sub-Categories:",
         marketsHeading: "Markets Where Our Helpers Take You",
         marketsSub: "Click any market hub to see trusted wholesalers and shops we work with.",
-        geoAll: "All Markets (58)",
-        geoDelhi: "Delhi-NCR (28)",
-        geoIndia: "Pan-India Wholesale (23)",
-        geoIntl: "International (7)",
+        geoAll: "🗺️ All Markets (58)",
+        geoDelhi: "📍 Delhi Markets",
+        geoNcr: "🏙️ NCR (Noida / GGN)",
+        geoIndia: "🇮🇳 Pan-India Wholesale (23)",
+        geoIntl: "✈️ International (7)",
         vendorsHeading: "Trusted Shops & Wholesalers We Take You To",
         vendorsSub: "Browse catalogs online. When you book a helper, we take you directly to these shops or buy & deliver for you.",
         openStorefront: "Open Virtual Storefront",
@@ -1753,10 +1766,11 @@
         subcatLabel: "उप-श्रेणियाँ:",
         marketsHeading: "बाज़ार जहाँ हमारे हेल्पर आपको ले जाते हैं",
         marketsSub: "भरोसेमंद थोक विक्रेता और शोरूम देखने के लिए कोई भी बाज़ार चुनें।",
-        geoAll: "सभी बाज़ार (58)",
-        geoDelhi: "दिल्ली-एनसीआर (28)",
-        geoIndia: "पैन-इंडिया थोक (23)",
-        geoIntl: "अंतरराष्ट्रीय (7)",
+        geoAll: "🗺️ सभी बाज़ार (58)",
+        geoDelhi: "📍 दिल्ली बाज़ार",
+        geoNcr: "🏙️ एनसीआर (नोएडा / गुड़गाँव)",
+        geoIndia: "🇮🇳 पैन-इंडिया थोक (23)",
+        geoIntl: "✈️ अंतरराष्ट्रीय (7)",
         vendorsHeading: "भरोसेमंद दुकानें और थोक बाज़ार जहाँ हम आपको ले जाते हैं",
         vendorsSub: "ऑनलाइन सामान देखें। हेल्पर बुक करने पर हम आपको सीधे इन दुकानों पर ले जाते हैं या आपके लिए खरीदकर पहुँचाते हैं।",
         openStorefront: "वर्चुअल स्टोरफ्रंट खोलें",
@@ -1868,6 +1882,7 @@
         "txt-markets-sub": t.marketsSub,
         "geo-tab-all": t.geoAll,
         "geo-tab-delhi": t.geoDelhi,
+        "geo-tab-ncr": t.geoNcr,
         "geo-tab-india": t.geoIndia,
         "geo-tab-intl": t.geoIntl,
         "txt-vendors-heading": t.vendorsHeading,
@@ -2019,10 +2034,17 @@
     }
 
     function filterByGeo(sec) {
-      state.section = sec;
-      document.getElementById("filter-section").value = sec;
+      const apiSec = (sec === "delhi_only" || sec === "ncr_only") ? "delhi_ncr" : sec;
+      state.section = apiSec;
+      state.geoSub = sec;
+      const fs = document.getElementById("filter-section");
+      if (fs) fs.value = apiSec;
+      const jd = document.getElementById("jd-city-select");
+      if (jd && jd.value !== sec) jd.value = sec;
       document.getElementById("geo-tab-all").classList.toggle("active", sec === "");
-      document.getElementById("geo-tab-delhi").classList.toggle("active", sec === "delhi_ncr");
+      document.getElementById("geo-tab-delhi").classList.toggle("active", sec === "delhi_only" || sec === "delhi_ncr");
+      const ncrBtn = document.getElementById("geo-tab-ncr");
+      if (ncrBtn) ncrBtn.classList.toggle("active", sec === "ncr_only");
       document.getElementById("geo-tab-india").classList.toggle("active", sec === "pan_india");
       document.getElementById("geo-tab-intl").classList.toggle("active", sec === "international");
       renderHubs();
@@ -2080,7 +2102,15 @@
     function renderHubs() {
       const box = document.getElementById("hub-chips");
       if (!box) return;
-      const filtered = state.section ? state.regions.filter((r) => r.section === state.section) : state.regions;
+      const sub = state.geoSub || state.section || "";
+      let filtered = state.regions;
+      if (sub === "delhi_only") {
+        filtered = state.regions.filter((r) => r.section === "delhi_ncr" && /delhi/i.test(r.city || ""));
+      } else if (sub === "ncr_only") {
+        filtered = state.regions.filter((r) => r.section === "delhi_ncr" && !/delhi/i.test(r.city || ""));
+      } else if (state.section) {
+        filtered = state.regions.filter((r) => r.section === state.section);
+      }
       box.innerHTML = filtered.map((r) => {
         const lbl = currentLang === "hi" ? (r.hub_hi || r.hub_name) : r.hub_name;
         return `<button type="button" class="hub-chip ${state.regionId === r.id ? "active" : ""}" onclick="selectRegion(${r.id})">📍 ${lbl} <small>${r.city}</small></button>`;
@@ -2380,7 +2410,7 @@
       }
     });
 
-    let v3SegSlug = "";
+    let v3SegSlug = "market_visits";
     let v3Segments = [];
 
     async function loadOccasionsAndPurposes() {
@@ -2419,32 +2449,48 @@
     function renderSegmentTabs() {
       const el = document.getElementById("segment-tabs");
       if (!el) return;
-      const allLbl = currentLang === "hi" ? "सभी सेगमेंट" : "All Segments";
-      el.innerHTML = `<button type="button" class="tab-btn ${v3SegSlug===""?"active":""}" onclick="selectSegmentTab('')">${allLbl}</button>` +
-        v3Segments.map((s) => `<button type="button" class="tab-btn ${v3SegSlug===s.slug?"active":""}" onclick="selectSegmentTab('${escapeHtml(s.slug)}')">${s.icon} ${escapeHtml(s.name)} (${s.event_count})</button>`).join("");
+      const openTxt = currentLang === "hi" ? "खोलें →" : "Open →";
+      el.innerHTML = v3Segments.map((s) => {
+        const active = v3SegSlug === s.slug;
+        return `<button type="button" onclick="selectSegmentTab('${escapeHtml(s.slug)}')" style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;border:${active ? "2px solid #0284c7" : "1px solid var(--border)"};background:${active ? "#f0f9ff" : "#fff"};cursor:pointer;text-align:left;box-shadow:var(--shadow-sm);transition:.15s;">
+          <span style="font-size:26px;flex-shrink:0;">${s.icon}</span>
+          <span style="flex:1;min-width:0;">
+            <strong style="display:block;font-size:13.5px;color:var(--navy);line-height:1.25;">${escapeHtml(s.name)}</strong>
+            <span style="font-size:11.5px;color:var(--sky-dark);font-weight:700;">${s.event_count} • ${openTxt}</span>
+          </span>
+        </button>`;
+      }).join("");
     }
 
     function switchOccTab(tab) {
       v3OccTab = tab;
+      v3SegSlug = "";
       document.getElementById("btn-tab-occ").classList.toggle("active", tab === "occasions");
       document.getElementById("btn-tab-pur").classList.toggle("active", tab === "purposes");
+      renderSegmentTabs();
       renderOccGrid();
     }
 
     function renderOccGrid() {
-      let list = v3OccTab === "occasions" ? v3Occasions : v3Purposes;
-      if (v3SegSlug) list = list.filter((x) => !x.segment || x.segment === v3SegSlug);
-      const type = v3OccTab === "occasions" ? "occasion" : "purpose";
+      let list = v3SegSlug ? [...v3Occasions, ...v3Purposes] : (v3OccTab === "occasions" ? v3Occasions : v3Purposes);
+      if (v3SegSlug) list = list.filter((x) => x.segment === v3SegSlug);
+      const hdr = document.getElementById("occ-active-header");
+      if (hdr) {
+        const activeSeg = v3Segments.find((s) => s.slug === v3SegSlug);
+        const allTxt = currentLang === "hi" ? "सभी मुख्य श्रेणियाँ" : "All Main Categories";
+        hdr.innerHTML = `<span>${activeSeg ? `${activeSeg.icon} ${escapeHtml(activeSeg.name)}` : allTxt} (${list.length})</span><span style="font-size:12px;color:var(--sky-dark);">${currentLang==="hi"?"किसी भी कार्ड पर क्लिक करके 200–1,000 आइटम लिस्ट देखें":"Click any card to view its 200–1,000 item checklist"}</span>`;
+      }
       const grid = document.getElementById("occ-grid");
       if (!grid) return;
-      const itemLbl = currentLang === "hi" ? "सामान की सूची" : "items checklist";
-      grid.innerHTML = list.map((o) => `
-        <div class="occ-card" onclick="openOccasionChecklist('${escapeHtml(o.slug)}', '${type}')">
+      const itemLbl = currentLang === "hi" ? "आइटम चेकलिस्ट" : "items checklist";
+      grid.innerHTML = list.map((o) => {
+        const typ = o.type === "purpose" ? "purpose" : "occasion";
+        return `<div class="occ-card" onclick="openOccasionChecklist('${escapeHtml(o.slug)}', '${typ}')">
           <div class="occ-icon">${o.icon || "📋"}</div>
           <div class="occ-title">${escapeHtml(o.name)}</div>
           <div class="occ-count">${o.item_count} ${itemLbl} →</div>
-        </div>
-      `).join("");
+        </div>`;
+      }).join("");
     }
 
     async function openOccasionChecklist(slug, type) {
