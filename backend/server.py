@@ -161,6 +161,10 @@ def dispatch_get(
             if not viewer:
                 return _json_resp(HTTPStatus.UNAUTHORIZED, {"error": "Authentication required"})
             return _json_resp(HTTPStatus.OK, db.get_role_dashboard(conn, viewer))
+        if path == "/api/notifications":
+            if not viewer:
+                return _json_resp(HTTPStatus.UNAUTHORIZED, {"error": "Authentication required"})
+            return _json_resp(HTTPStatus.OK, v2_services.list_user_notifications(conn, viewer["id"]))
         if path == "/api/plans":
             return _json_resp(HTTPStatus.OK, db.list_subscription_plans(conn))
         if path == "/api/overview":
@@ -355,6 +359,14 @@ def dispatch_post(
 
         if path == "/api/auth/register":
             user, new_tok = db.register_user(conn, payload)
+            v2_services.notify_all_channels(
+                conn,
+                "welcome_registration",
+                user=user,
+                context={"name": user["full_name"], "username": user.get("username") or user["email"]},
+                lang=payload.get("lang", "en"),
+                action_type="welcome",
+            )
             return _json_resp(
                 HTTPStatus.CREATED,
                 {"user": user, "token": new_tok},
@@ -390,10 +402,25 @@ def dispatch_post(
             return _json_resp(HTTPStatus.CREATED, db.add_expert(conn, payload))
         if path == "/api/requests":
             uid = viewer["id"] if viewer else None
-            return _json_resp(HTTPStatus.CREATED, db.add_concierge_request(conn, payload, customer_user_id=uid))
+            req_row = db.add_concierge_request(conn, payload, customer_user_id=uid)
+            v2_services.notify_all_channels(
+                conn,
+                "query_followup",
+                user=viewer,
+                phone=payload.get("customer_phone", ""),
+                email=payload.get("customer_email", ""),
+                context={"name": payload.get("customer_name") or "Guest", "topic": payload.get("notes") or "Guided Market Tour"},
+                lang=payload.get("lang", "en"),
+                action_type="tour_request",
+            )
+            return _json_resp(HTTPStatus.CREATED, req_row)
 
         if not viewer:
             return _json_resp(HTTPStatus.UNAUTHORIZED, {"error": "Login required"})
+
+        if path == "/api/notifications/read":
+            v2_services.mark_notifications_read(conn, viewer["id"])
+            return _json_resp(HTTPStatus.OK, {"ok": True})
 
         if path == "/api/subscriptions":
             sub = db.create_subscription(conn, viewer["id"], payload)
@@ -462,17 +489,42 @@ def dispatch_post(
         if path == "/api/orders":
             if viewer["role"] not in ("customer", "super_admin"):
                 return _json_resp(HTTPStatus.FORBIDDEN, {"error": "Customer account required to initiate vendor orders"})
-            return _json_resp(HTTPStatus.CREATED, v2_services.create_customer_order(conn, viewer["id"], payload))
+            ord_res = v2_services.create_customer_order(conn, viewer["id"], payload)
+            v2_services.notify_all_channels(
+                conn,
+                "vendor_order_pending_shopman",
+                user=viewer,
+                context={"order_id": ord_res["id"], "vendor_name": ord_res.get("vendor_name", "Vendor"), "amount": ord_res.get("total_net_inr", 0)},
+                action_type="order_created",
+            )
+            return _json_resp(HTTPStatus.CREATED, ord_res)
 
         if path == "/api/orders/approve-payment":
             try:
-                return _json_resp(HTTPStatus.OK, v2_services.approve_order_payment(conn, int(payload["order_id"]), viewer, payload.get("notes", "")))
+                res = v2_services.approve_order_payment(conn, int(payload["order_id"]), viewer, payload.get("notes", ""))
+                cust = db.get_user_by_id(conn, res["customer_user_id"]) if res.get("customer_user_id") else None
+                v2_services.notify_all_channels(
+                    conn,
+                    "shopman_payment_approved",
+                    user=cust,
+                    context={"name": (cust or {}).get("full_name", "Customer"), "order_id": res["id"], "vendor_name": res.get("vendor_name", "Vendor"), "amount": res.get("total_net_inr", 0)},
+                    action_type="order_approved",
+                )
+                return _json_resp(HTTPStatus.OK, res)
             except PermissionError as exc:
                 return _json_resp(HTTPStatus.FORBIDDEN, {"error": str(exc)})
 
         if path == "/api/orders/pay":
             try:
-                return _json_resp(HTTPStatus.OK, v2_services.pay_approved_order(conn, int(payload["order_id"]), viewer["id"]))
+                res = v2_services.pay_approved_order(conn, int(payload["order_id"]), viewer["id"])
+                v2_services.notify_all_channels(
+                    conn,
+                    "order_paid_confirmation",
+                    user=viewer,
+                    context={"name": viewer["full_name"], "order_id": res["id"], "vendor_name": res.get("vendor_name", "Vendor"), "amount": res.get("total_net_inr", 0)},
+                    action_type="order_paid",
+                )
+                return _json_resp(HTTPStatus.OK, res)
             except PermissionError as exc:
                 return _json_resp(HTTPStatus.FORBIDDEN, {"error": str(exc)})
 
@@ -525,6 +577,13 @@ def dispatch_post(
             ctype = payload.get("type", "occasion")
             delivery = payload.get("delivery_mode", "self")
             result = v3_features.create_checklist(conn, viewer["id"], slug, ctype, delivery)
+            v2_services.notify_all_channels(
+                conn,
+                "checklist_saved",
+                user=viewer,
+                context={"name": viewer["full_name"], "event_name": slug, "item_count": len(result.get("items") or []), "mode": delivery},
+                action_type="checklist_saved",
+            )
             return _json_resp(HTTPStatus.CREATED, result)
         if path == "/api/my/checklist/update":
             if not viewer:

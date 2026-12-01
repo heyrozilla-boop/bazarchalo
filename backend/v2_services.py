@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import re
 import secrets
+import smtplib
 import sqlite3
+import urllib.parse
+import urllib.request
+from email.message import EmailMessage
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -78,10 +83,40 @@ DEFAULT_TEMPLATES: List[Dict[str, str]] = [
         "channel": "whatsapp",
         "title_en": "Automated WhatsApp Welcome Flow",
         "title_hi": "स्वचालित व्हाट्सऐप स्वागत संदेश",
-        "subject_en": "WhatsApp Concierge Connected",
-        "subject_hi": "व्हाट्सऐप कॉन्शियर्ज कनेक्टेड",
-        "body_en": "Hi {name}! Reply with your shopping hub (Chandni Chowk, South Ex, Pan-India Industrial) and our concierge will match a Shopman immediately.",
+        "subject_en": "WhatsApp Shopman Connected",
+        "subject_hi": "व्हाट्सऐप शॉपमैन कनेक्टेड",
+        "body_en": "Hi {name}! Reply with your shopping hub (Chandni Chowk, South Ex, Pan-India Industrial) and our team will match a Shopman immediately.",
         "body_hi": "नमस्ते {name}! अपना पसंदीदा बाज़ार लिखें (चाँदनी चौक, साउथ एक्स, पैन-इंडिया इंडस्ट्रियल), हमारी टीम तुरंत शॉपमैन से जोड़ेगी।",
+    },
+    {
+        "template_key": "checklist_saved",
+        "channel": "all",
+        "title_en": "Shopping Checklist Saved",
+        "title_hi": "शॉपिंग चेकलिस्ट सेव हुई",
+        "subject_en": "Your BazarChalo Checklist: {event_name}",
+        "subject_hi": "आपकी बाज़ारचलो चेकलिस्ट: {event_name}",
+        "body_en": "Hi {name}, your checklist for {event_name} ({item_count} items, mode: {mode}) is saved. Our Shopman is ready whenever you want to visit or order.",
+        "body_hi": "नमस्ते {name}, {event_name} ({item_count} आइटम, माध्यम: {mode}) की आपकी चेकलिस्ट सेव हो गई है। आपका शॉपमैन मदद के लिए तैयार है।",
+    },
+    {
+        "template_key": "order_paid_confirmation",
+        "channel": "all",
+        "title_en": "Order Payment Confirmed",
+        "title_hi": "ऑर्डर भुगतान पुष्टि",
+        "subject_en": "Payment Confirmed for Order #{order_id}",
+        "subject_hi": "ऑर्डर #{order_id} का भुगतान सफल रहा",
+        "body_en": "Thank you {name}! Payment of INR {amount} for Order #{order_id} at {vendor_name} is confirmed. Dispatch & receipt tracking is active in your Dashboard.",
+        "body_hi": "धन्यवाद {name}! {vendor_name} पर ऑर्डर #{order_id} के ₹{amount} का भुगतान सफल रहा। डिलीवरी और रसीद ट्रैकिंग डैशबोर्ड में देखें।",
+    },
+    {
+        "template_key": "query_followup",
+        "channel": "all",
+        "title_en": "Query & History Follow-Up",
+        "title_hi": "क्वेरी व हिस्ट्री फ़ॉलो-अप",
+        "subject_en": "Update on Your BazarChalo Query",
+        "subject_hi": "आपकी बाज़ारचलो क्वेरी पर अपडेट",
+        "body_en": "Hi {name}, we logged your inquiry for {topic}. A dedicated BazarChalo Shopman can guide your market visit or bulk buying anytime.",
+        "body_hi": "नमस्ते {name}, {topic} के लिए आपका अनुरोध दर्ज हो गया है। हमारा शॉपमैन किसी भी समय आपकी बाज़ार विज़िट या थोक ख़रीदारी में मदद कर सकता है।",
     },
 ]
 
@@ -116,6 +151,19 @@ def ensure_v2_schema_and_seeds(conn: sqlite3.Connection) -> None:
     """Apply V2 tables/columns, seed default usernames, messaging templates & showcase storefront SKUs."""
     if V2_SCHEMA_PATH.is_file():
         conn.executescript(V2_SCHEMA_PATH.read_text(encoding="utf-8"))
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS user_notifications (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+            role TEXT NOT NULL DEFAULT 'all',
+            title TEXT NOT NULL,
+            body TEXT NOT NULL,
+            action_type TEXT NOT NULL DEFAULT 'system',
+            is_read INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+    """)
 
     _ensure_column(conn, "users", "username", "TEXT NOT NULL DEFAULT ''")
     _ensure_column(conn, "users", "phone_verified", "INTEGER NOT NULL DEFAULT 0")
@@ -291,6 +339,86 @@ def upsert_message_template(conn: sqlite3.Connection, data: Dict[str, Any]) -> D
     return dict(conn.execute("SELECT * FROM message_templates WHERE template_key = ?", (key,)).fetchone())
 
 
+def _dispatch_live_channel(channel: str, recipient: str, subject: str, body: str, settings: Dict[str, Any]) -> tuple[str, str]:
+    """Dispatch notification via configured live SMS, WhatsApp, or Email gateway; never raises."""
+    if not recipient:
+        return "sandbox_preview", "skipped_no_recipient"
+
+    try:
+        if channel == "sms":
+            prov = settings.get("sms_provider") or "none"
+            key = settings.get("sms_api_key") or ""
+            if prov in ("", "none") or not key:
+                return "sandbox_preview", "queued_preview"
+            if prov == "fast2sms":
+                req = urllib.request.Request(
+                    "https://www.fast2sms.com/dev/bulkV2",
+                    data=json.dumps({"route": "q", "message": body[:160], "numbers": re.sub(r"\D+", "", recipient)[-10:]}).encode("utf-8"),
+                    headers={"authorization": key, "Content-Type": "application/json"},
+                    method="POST",
+                )
+                urllib.request.urlopen(req, timeout=6).read()
+                return prov, "sent_live"
+            if prov == "msg91":
+                req = urllib.request.Request(
+                    "https://control.msg91.com/api/v5/flow/",
+                    data=json.dumps({"sender": settings.get("sms_sender_id") or "BZRCHL", "mobiles": re.sub(r"\D+", "", recipient), "VAR1": body[:160]}).encode("utf-8"),
+                    headers={"authkey": key, "Content-Type": "application/json"},
+                    method="POST",
+                )
+                urllib.request.urlopen(req, timeout=6).read()
+                return prov, "sent_live"
+            return prov, "ready_for_gateway"
+
+        if channel == "whatsapp":
+            prov = settings.get("whatsapp_provider") or "none"
+            tok = settings.get("whatsapp_api_token") or ""
+            if prov in ("", "none") or not tok:
+                return "sandbox_preview", "queued_preview"
+            if prov == "meta_cloud" and settings.get("whatsapp_phone_number_id"):
+                pid = settings["whatsapp_phone_number_id"]
+                req = urllib.request.Request(
+                    f"https://graph.facebook.com/v19.0/{pid}/messages",
+                    data=json.dumps({"messaging_product": "whatsapp", "to": re.sub(r"\D+", "", recipient), "type": "text", "text": {"body": body}}).encode("utf-8"),
+                    headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"},
+                    method="POST",
+                )
+                urllib.request.urlopen(req, timeout=6).read()
+                return prov, "sent_live"
+            return prov, "ready_for_gateway"
+
+        if channel == "email":
+            prov = settings.get("email_provider") or "none"
+            key = settings.get("email_api_key") or ""
+            if prov in ("", "none") or not key or "@" not in recipient:
+                return "sandbox_preview", "queued_preview"
+            if prov == "resend":
+                req = urllib.request.Request(
+                    "https://api.resend.com/emails",
+                    data=json.dumps({"from": settings.get("from_email") or "shopman@bazarchalo.com", "to": [recipient], "subject": subject, "text": body}).encode("utf-8"),
+                    headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                    method="POST",
+                )
+                urllib.request.urlopen(req, timeout=6).read()
+                return prov, "sent_live"
+            if prov == "smtp" and settings.get("smtp_host"):
+                msg = EmailMessage()
+                msg["Subject"] = subject
+                msg["From"] = settings.get("from_email") or "shopman@bazarchalo.com"
+                msg["To"] = recipient
+                msg.set_content(body)
+                port = int(settings.get("smtp_port") or 587)
+                with smtplib.SMTP(settings["smtp_host"], port, timeout=6) as srv:
+                    srv.starttls()
+                    srv.login(settings.get("smtp_user") or msg["From"], key)
+                    srv.send_message(msg)
+                return prov, "sent_live"
+            return prov, "ready_for_gateway"
+    except Exception as exc:
+        return settings.get(f"{channel}_provider") or "gateway", f"failed:{str(exc)[:120]}"
+    return "sandbox_preview", "queued_preview"
+
+
 def trigger_template_message(
     conn: sqlite3.Connection,
     template_key: str,
@@ -299,39 +427,77 @@ def trigger_template_message(
     lang: str = "en",
     channel_override: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Render a configured template and log delivery readiness into notification_outbox."""
+    """Render a configured template, dispatch live if gateway keys exist, and log into notification_outbox."""
     tpl = conn.execute("SELECT * FROM message_templates WHERE template_key = ? AND is_active = 1", (template_key,)).fetchone()
     if not tpl:
         raise ValueError(f"Unknown or inactive template: {template_key}")
 
     settings = dict(conn.execute("SELECT * FROM messaging_settings WHERE id = 1").fetchone())
-    safe_ctx = _SafeDict(context or {})
+    ctx = context or {}
+    safe_ctx = _SafeDict(ctx)
     use_hi = lang == "hi"
     subj = (tpl["subject_hi"] if use_hi else tpl["subject_en"]).format_map(safe_ctx)
     body = (tpl["body_hi"] if use_hi else tpl["body_en"]).format_map(safe_ctx)
-    channel = channel_override or tpl["channel"]
+    req_channel = channel_override or tpl["channel"]
 
-    provider_used = "sandbox_preview"
-    status = "queued_preview"
-    if channel == "sms" and settings.get("sms_provider") not in ("", "none") and settings.get("sms_api_key"):
-        provider_used = settings["sms_provider"]
-        status = "ready_for_gateway"
-    elif channel == "whatsapp" and settings.get("whatsapp_provider") not in ("", "none") and settings.get("whatsapp_api_token"):
-        provider_used = settings["whatsapp_provider"]
-        status = "ready_for_gateway"
-    elif channel == "email" and settings.get("email_provider") not in ("", "none") and settings.get("email_api_key"):
-        provider_used = settings["email_provider"]
-        status = "ready_for_gateway"
-
-    with conn:
-        cur = conn.execute(
-            """
-            INSERT INTO notification_outbox (template_key, channel, recipient, lang, subject, rendered_body, delivery_status, provider_used)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (template_key, channel, recipient, "hi" if use_hi else "en", subj, body, status, provider_used),
+    channels = ["email", "whatsapp", "sms"] if req_channel == "all" else [req_channel]
+    last_row: Optional[Dict[str, Any]] = None
+    for ch in channels:
+        target_rcpt = ctx.get("email_recipient") if ch == "email" and ctx.get("email_recipient") else (
+            ctx.get("phone_recipient") if ch in ("sms", "whatsapp") and ctx.get("phone_recipient") else recipient
         )
-    return dict(conn.execute("SELECT * FROM notification_outbox WHERE id = ?", (cur.lastrowid,)).fetchone())
+        provider_used, status = _dispatch_live_channel(ch, str(target_rcpt or ""), subj, body, settings)
+        with conn:
+            cur = conn.execute(
+                """
+                INSERT INTO notification_outbox (template_key, channel, recipient, lang, subject, rendered_body, delivery_status, provider_used)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (template_key, ch, str(target_rcpt or ""), "hi" if use_hi else "en", subj, body, status, provider_used),
+            )
+            last_row = dict(conn.execute("SELECT * FROM notification_outbox WHERE id = ?", (cur.lastrowid,)).fetchone())
+    return last_row or {}
+
+
+def notify_all_channels(
+    conn: sqlite3.Connection,
+    template_key: str,
+    user: Optional[Dict[str, Any]] = None,
+    phone: str = "",
+    email: str = "",
+    context: Optional[Dict[str, Any]] = None,
+    lang: str = "en",
+    action_type: str = "system",
+) -> None:
+    """Send Email + WhatsApp + SMS outbox notifications and record an in-app notification for the user."""
+    ctx = dict(context or {})
+    u_email = email or (user.get("email") if user else "") or ""
+    u_phone = phone or (user.get("phone") if user else "") or ""
+    if u_email:
+        ctx["email_recipient"] = u_email
+    if u_phone:
+        ctx["phone_recipient"] = u_phone
+    rcpt = u_phone or u_email or "admin@bazarchalo.com"
+    row = trigger_template_message(conn, template_key, rcpt, ctx, lang=lang, channel_override="all")
+    if user and user.get("id"):
+        with conn:
+            conn.execute(
+                "INSERT INTO user_notifications (user_id, role, title, body, action_type) VALUES (?, ?, ?, ?, ?)",
+                (user["id"], user.get("role", "customer"), row.get("subject", template_key), row.get("rendered_body", ""), action_type),
+            )
+
+
+def list_user_notifications(conn: sqlite3.Connection, user_id: int, limit: int = 30) -> List[Dict[str, Any]]:
+    rows = conn.execute(
+        "SELECT * FROM user_notifications WHERE user_id = ? ORDER BY id DESC LIMIT ?",
+        (user_id, limit),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def mark_notifications_read(conn: sqlite3.Connection, user_id: int) -> None:
+    with conn:
+        conn.execute("UPDATE user_notifications SET is_read = 1 WHERE user_id = ?", (user_id,))
 
 
 def send_otp(conn: sqlite3.Connection, phone: str, purpose: str = "verify_phone", lang: str = "en") -> Dict[str, Any]:

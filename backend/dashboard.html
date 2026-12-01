@@ -432,10 +432,16 @@
       document.getElementById("user-meta-line").textContent = `${u.email} • ${u.phone || "-"}`;
 
       const root = document.getElementById("role-content");
+      const notifBanner = `<div class="card" id="user-notif-card" style="border-left:4px solid var(--sky);">
+        <h2><span>🔔 ${lang === "hi" ? "इंस्टेंट नोटिफिकेशन (Email / WhatsApp / SMS)" : "Instant Notifications (Email / WhatsApp / SMS)"}</span>
+          <button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="markNotifsRead()">${lang === "hi" ? "सभी पढ़ा हुआ मानें" : "Mark All Read"}</button>
+        </h2>
+        <div id="user-notif-list" style="font-size:13px;color:var(--muted);">Loading...</div>
+      </div>`;
 
       if (data.role === "customer") {
         const subs = (data.subscriptions || []).map((s) => `${s.plan_code.toUpperCase()} (${s.expires_at})`).join(", ") || "Free Preview Only";
-        root.innerHTML = `
+        root.innerHTML = notifBanner + `
           <div class="card">
             <h2>${t.subPassH}</h2>
             <p style="margin-bottom:10px;font-size:13.5px;">Active: <strong>${subs}</strong></p>
@@ -448,7 +454,7 @@
           <div class="card"><h2>${t.billsH}</h2>${billsTableHtml(data.bills)}</div>
         `;
       } else if (data.role === "shop_manager") {
-        root.innerHTML = `
+        root.innerHTML = notifBanner + `
           <div class="card"><h2>${t.ordersH}</h2>${ordersTableHtml(data.orders, "shop_manager")}</div>
           <div class="card"><h2>${t.visitsH}</h2>
             <div class="table-wrap"><table><thead><tr><th>Req #</th><th>Customer</th><th>Pickup → Drop</th><th>Vehicle</th><th>Status</th></tr></thead>
@@ -457,7 +463,7 @@
           <div class="card"><h2>${t.billsH}</h2>${billsTableHtml(data.bills)}</div>
         `;
       } else if (data.role === "vendor") {
-        root.innerHTML = `
+        root.innerHTML = notifBanner + `
           <div class="card">
             <h2>${data.vendor_profile ? data.vendor_profile.name : "Vendor Storefront"} — SKUs</h2>
             <form onsubmit="event.preventDefault(); addVendorSku();" style="margin-bottom:14px;">
@@ -489,7 +495,7 @@
         const tpls = (data.messaging && data.messaging.templates) || [];
         const outbox = (data.messaging && data.messaging.outbox) || [];
         const ov = data.overview || {};
-        root.innerHTML = `
+        root.innerHTML = notifBanner + `
           <div class="grid-4" style="margin-bottom:16px;">
             <div class="stat-tile"><strong>${ov.categories || 0}</strong><span>Categories</span></div>
             <div class="stat-tile"><strong>${ov.regions || 0}</strong><span>Global Hubs</span></div>
@@ -535,11 +541,12 @@
             </form>
           </div>
           <div class="card"><h2>${t.outboxH}</h2>
-            <table><thead><tr><th>Template</th><th>Channel</th><th>Recipient</th><th>Status</th><th>Rendered Body</th></tr></thead>
-            <tbody>${outbox.map((o) => `<tr><td>${o.template_key}</td><td>${o.channel}</td><td>${o.recipient}</td><td>${o.delivery_status}</td><td>${o.rendered_body}</td></tr>`).join("")}</tbody></table>
+            <div class="table-wrap"><table><thead><tr><th>Template</th><th>Channel</th><th>Recipient</th><th>Status</th><th>Rendered Body</th></tr></thead>
+            <tbody>${outbox.map((o) => `<tr><td>${o.template_key}</td><td>${o.channel}</td><td>${o.recipient}</td><td>${o.delivery_status}</td><td>${o.rendered_body}</td></tr>`).join("")}</tbody></table></div>
           </div>
         `;
       }
+      loadUserNotifications();
       const v3Wrap = document.createElement("div");
       v3Wrap.id = "v3-user-panels";
       root.appendChild(v3Wrap);
