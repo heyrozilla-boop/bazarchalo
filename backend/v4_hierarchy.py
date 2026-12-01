@@ -202,11 +202,12 @@ def ensure_v4_schema_and_seed(conn: sqlite3.Connection) -> None:
     """Create 5-level SQLite hierarchy tables and seed if empty."""
     conn.executescript(V4_SCHEMA)
     if conn.execute("SELECT COUNT(*) FROM segments").fetchone()[0] > 0:
-        from backend import mega_salon_expand, mega_150_businesses, mega_100_occasions
+        from backend import mega_salon_expand, mega_150_businesses, mega_100_occasions, mega_200_1000_expander
         mega_salon_expand.upgrade_salon_in_db(conn)
         _ensure_visits_segment(conn)
         mega_150_businesses.seed_150_businesses_in_db(conn)
         mega_100_occasions.seed_100_occasions_in_db(conn)
+        mega_200_1000_expander.upgrade_all_to_200_1000(conn)
         return
 
     seg_ids = {}
@@ -288,11 +289,12 @@ def ensure_v4_schema_and_seed(conn: sqlite3.Connection) -> None:
                         (sub_id, ev_id, nm, nm, i_idx),
                     )
     conn.commit()
-    from backend import mega_salon_expand, mega_150_businesses, mega_100_occasions
+    from backend import mega_salon_expand, mega_150_businesses, mega_100_occasions, mega_200_1000_expander
     mega_salon_expand.upgrade_salon_in_db(conn)
     _ensure_visits_segment(conn)
     mega_150_businesses.seed_150_businesses_in_db(conn)
     mega_100_occasions.seed_100_occasions_in_db(conn)
+    mega_200_1000_expander.upgrade_all_to_200_1000(conn)
 
 def get_hierarchy_stats(conn: sqlite3.Connection):
     return {
